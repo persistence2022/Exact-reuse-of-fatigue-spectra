@@ -1,0 +1,21 @@
+Evaluation design
+
+Fatigue model: FAT 45 MPa at 2 million reference cycles, 10 million knee cycles, slopes 5 and 3 below and above the knee. Range, cycle count and stress-transfer units are N m, cycles and MPa/(N m). The scalar gamma_M multiplies the stress-transfer coefficient.
+
+Calibration: the My and Mz development queries define the fitting functions and logarithmic domain centre. The prior response screen informed the primary domain factor of 3 before evaluation of the twelve section variants. The section variants provide 36 right-hand-side solutions and 144 primary fatigue queries.
+
+Representations: original positive cells, pooled ranges, ordered positive reductions, domain tail moments, domain positive representations, uniform reductions and prefix sums. Five positive-reduction orderings are ascending, descending and seeded random permutations (11, 29 and 47). Domain factors are 0.5, 1, 1.5, 2, 3 and 4.
+
+Primary metrics: relative damage error with a 1e-8 numerical tolerance, count conservation with a 1e-10 tolerance, representation size and guarded acceptance. The principal comparisons use common query coefficients. Coefficient interval radii are 0, 0.02, 0.05 and 0.1; interval coverage is deterministic.
+
+Mechanism tests: branch-weighted damage elasticity, the evolution of representation error, switched-knee derivative jumps, interior-knee information requirements and positive controls with competing constraint sets. Exact arithmetic tests evaluate the constraint-rank conditions.
+
+Loading archive: 342 simulated histories grouped into 62 loading strata supply complementary spectrum-shape evidence. Each record retains its time order and half-cycle weights. The normalized domains combine centres 0.25, 0.5, 1, 2 and 4 with width factors 1.25, 1.5, 2, 4 and 8; each domain contains 31 logarithmically spaced probes. Aggregation is performed at record and loading-stratum levels.
+
+Execution comparisons: analytical beam and spring fixtures, development-response replay, independent Python and MATLAB fatigue calculations, rainflow regression, force/moment balance, direct and indexed queries, endpoint and neighbouring-float probes, and cache-corruption tests. Numerical comparison uses 3e-12 relative plus 5e-14 absolute tolerance.
+
+Benchmark observations: two sessions of 21 paired repetitions with two MATLAB computational threads. Each session uses the same queries and timing protocol. Summaries and paired contrasts are calculated separately for each session. Median, P10 and P90 describe the measurements. Sample percentiles interpolate linearly at zero-based rank p(n-1) in the sorted sample of size n, including the archive and calibration comparisons. The reproduction entry retains the measured timing tables and regenerates the scientific calculations.
+
+Interval analysis: for each channel and each of the six widths, evaluate the retained spectrum, the equal-width spectrum and the five calibration fits. Compute signed relative damage error at both interval endpoints and all strictly interior knee crossings of either spectrum. Compare the extrema with accepted tower queries and logarithmic grids of 31 and 1201 coefficients. This deterministic analysis uses the same spectra and fixed interval choices.
+
+Calibration design: keep the original endpoints. For Mz, use 0 to 9 additional interior points. Compare the arithmetic midpoints after crossing numbers 2, 4, ..., 18 with linear and logarithmic spacing across the full calibration interval. All designs impose C3. Check the rank differences in exact arithmetic, project the same direction as in the original controls, and evaluate signed errors at both endpoints and all interior crossings. Enumerate all subsets of the 18 gaps. Synthetic checks use five consecutive groups of zero to four ranges, excluding the empty spectrum.
