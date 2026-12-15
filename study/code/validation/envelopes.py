@@ -105,8 +105,6 @@ assert toy[1]>abs(min(toy)) and max(toy[0],toy[-1])<0
 print('Independent decimal check:',len(summary),'comparisons,',len(gaps),'event values, maximum absolute difference',max(gaps))
 print('Two-range example:',*(format(v*100,'.8f')for v in toy))
 
-# High-precision evaluation from the original range–mean cells.
-# Functions interval(), rows(), close() and ratio() are defined above.
 extension=rows('results/envelopes/tail_intervals.csv')
 tail_curves=rows('results/envelopes/tail_curves.csv')
 assert len(extension)==12
@@ -117,7 +115,6 @@ for rec in extension:
     f=pool[ch]
     l,u=D(rec['Lower']),D(rec['Upper'])
     w=interval(f,k,l,u)
-    # The nearest knot carrying a changed weight gives each exact boundary.
     knots=sorted(k/r for r,v0 in f.items() if abs(w.get(r,D(0))-v0)>v0*D('1e-38'))
     left=max((x for x in knots if x<=l),default=D(0))
     right=min((x for x in knots if x>=u),default=D('Infinity'))
@@ -143,7 +140,6 @@ for rec in extension:
     assert D(rec['MaxExactError'])<D('1e-12')
     zero=D(0)
     if left:
-        # Bisection of the full damage difference, independent of affine interpolation.
         low=min(knots)
         close(low,rec['FirstHighKnee'],ab=D('1e-26'))
         hightop=max(x for x in knots if x<left)

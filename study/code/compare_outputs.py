@@ -3,7 +3,6 @@ import argparse, json, hashlib
 import numpy as np
 import pandas as pd
 p=argparse.ArgumentParser();p.add_argument('--source',type=Path,required=True);p.add_argument('--reproduction',type=Path,required=True);a=p.parse_args()
-# Recompute every published numerical table except the time observations from the two sessions.
 measured={'results/efficiency/'+folder+name+'_timings.csv' for folder in ('','repeat/') for name in ('query','construction')}
 targets=sorted({p.relative_to(a.source).as_posix() for folder,pattern in
     [('results','**/*.csv'),('figure_data/data','*.csv'),('checks/science','*.csv')]

@@ -60,8 +60,6 @@ for baseline,optimized in [('DomainDensePooled','DomainIndexPooled'),('DomainDen
     ratios=[real[baseline,i]/real[optimized,i] for i in range(1,22)]
     contrasts.append(dict(Baseline=baseline,Optimized=optimized,MedianPairedRatio=st.median(ratios),P10=percentile(ratios,.1),P90=percentile(ratios,.9)))
 write('paired_primary_contrasts.csv',contrasts)
-# Combine the separately timed construction and query blocks by repetition.
-# Every inner loop has already been divided by its number of calls.
 construction={(r['Channel'],r['Method'],int(r['Repetition'])):float(r['Seconds']) for r in build}
 batch=[]
 for channel in ('My','Mz'):
@@ -75,7 +73,6 @@ for channel in ('My','Mz'):
                 return construction[channel,method,i]+times[method,j]
             return total('PooledDense')/total('FullPrefix')
         v=[ratio(i,i) for i in range(1,22)]
-        # Keep the two methods paired within each block. Vary the link between blocks.
         alignments=[ratio(i,j) for i in range(1,22) for j in range(1,22)]
         batch.append(dict(Channel=channel,QueryCount=size,OutsideFraction=0,
                           PairedRepetitions=len(v),MedianRatio=st.median(v),

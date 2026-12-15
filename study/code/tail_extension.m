@@ -1,5 +1,4 @@
 function tail_extension(root)
-% Exact coefficient interval and isolated equality for two-extreme tail rules.
 [root,c]=analysis_setup(root);
 assert(c.LowSlope>c.HighSlope && c.HighSlope>0);
 s0=fullfile(root,'results','core');out=fullfile(root,'results','envelopes');
@@ -15,8 +14,6 @@ for ch=["My","Mz"]
   if nnz(L)>2,au=k/max(r(L));end
   if nnz(H)>2
    al=k/min(r(H));at=k/max(r(H));
-   % The error divided by a^q is piecewise affine in (a/at)^(p-q).
-   % Use the high tail alone to avoid cancellation of unchanged terms.
    z=r(H)/max(r(H));w=n(H);wc=d.n(d.r>=k/b(1));wc=wc(:);
    assert(numel(wc)==2 && wc(1)>w(1) && wc(2)>w(end));
    dw=-w;dw([1,end])=dw([1,end])+wc;
@@ -37,7 +34,6 @@ for ch=["My","Mz"]
   deltas=c.UncertaintyRadii(:).'; ac=@(lo,hi)sum(a*(1-deltas)>=lo & a*(1+deltas)<=hi,1);
   counts=[ac(b(1),b(2)),ac(al,au)];assert(numel(counts)==8);
   summary(end+1,:)={ch,f,b(1),b(2),nnz(L),nnz(H),al,au,at,az,nmin,nmax,emin,a(jmin),max(abs(ye(in))),counts(1),counts(2),counts(3),counts(4),counts(5),counts(6),counts(7),counts(8)};
-  % Two numerical illustrations from the observed bending spectrum.
   if ch=="My" && any(f==[1,3])
    if f==1,lo=0.81*at;hi=1.05*al;else,lo=min(a)*.91;hi=max(a)*1.03;end
    knees=k./r;kn=knees(knees>=lo & knees<=hi);t=[al;au;at;az;b(:)];t=t(t>=lo & t<=hi);
