@@ -21,7 +21,7 @@ The run summary is written to `execution_report.json` in the work directory. Wit
 
 | Location | Scientific content |
 |---|---|
-| `raw/histories` | 35 independent ZIP archives containing 342 time histories from the load simulations. Each file retains the channel labels, units and all 55 numeric columns. The first line gives the file name in place of the original machine path. |
+| `raw/histories` | 35 ZIP archives containing 342 time histories from the load simulations. Each file retains the channel labels, units and all 55 numeric columns. The first line gives the file name in place of the original machine path. |
 | `raw/original_file_manifest.csv` | Run number, volume, member name, byte count, SHA-256 of the distributed record and SHA-256 of the original content after the first line. |
 | `raw/load_analysis_manifest.csv` | Design load case, yaw, wind speed, seed where applicable, duration and sample count. The row order defines the run numbers. |
 | `study/inputs/core/markov_normalized_long.csv` | Two 128 × 128 mean–range matrices for the 20-year interface spectra, including zero cells. Each row gives the channel, bin indices, source cell, mean, full range, half range and cycle count. The analysis uses full moment ranges in N m. |
@@ -39,17 +39,46 @@ The binary file `archive_my_timehistories.f64le` contains IEEE 754 little-endian
 |---|---|
 | `study/code`, `study/config` | MATLAB functions, independent Python calculations, fatigue parameters and evaluation design. |
 | `study/results/geometry` | Displacements, actions, reactions, strain energy, stress transfer and controlling locations. For proportional linear elastic loading, ExternalWork_J is one half of the force–displacement product. |
-| `study/results/core` | Pooled spectra, calibration fits, interval representations, queries, damage errors, coverage and interval sensitivity. CoreBytes counts numerical storage for the selected representation. ResidentBytes includes the specified fallback. In each full index, two cumulative moment arrays contain a leading zero. The tabular prefix export lists the positive ranges. |
-| `study/results/envelopes` | Endpoints and knee crossings, signed error extrema, calibration bands, constraint ranks, coefficient placements and perturbation curves. |
+| `study/results/core` | Pooled spectra, calibration fits, interval representations, queries, damage errors, coverage and interval sensitivity. CoreBytes counts numerical storage for the selected representation. ResidentBytes includes the specified fallback. The prefix array starts with zero and the suffix array ends with zero before tail contributions are added. The tabular prefix export lists the positive ranges. |
+| `study/results/envelopes` | Endpoints and knee crossings, signed error extrema, calibration bands, constraint ranks, coefficient placements, perturbation curves and exact intervals for the two-extreme construction. |
 | `study/results/theory_controls`, `study/checks/science` | Analytical examples, constraint functions and nonnegative reweightings on fixed supports. |
 | `study/results/archive/full` | Record-level spectra, domain summaries, query values and aggregates by load case and stratum. |
 | `study/results/efficiency` | Numeric storage, agreement across query methods, measured times and paired summaries. |
 | `study/figure_data/data` | Structural responses and matched comparisons used by the plotting modules. |
 | `tools` | Run preparation, supplementary aggregation and independent checks. |
 
+### Numerical sources for the tables
+
+The paths below start in `study`. Tables 1 and 2 describe the inputs above and the conditions in `config/config.json`, `config/evaluation_protocol.txt` and `code/archive/archive_config.json`. The structural model has two lattice families and six sets of section thicknesses. The 144 damage calculations combine 12 variants, three load directions, two member groups and two resistance factors.
+
+| Table | Data or calculation |
+|---|---|
+| 3 | `results/core/domains.csv`, `results/core/nodes.csv` and `results/efficiency/payload.csv`. Count eight bytes per binary64 value, including scalars. |
+| 4 | `results/efficiency/first_batch_ratios.csv` and `results/efficiency/repeat/first_batch_ratios.csv`. |
+| S1 | `code/validation/analytical_curves.py`, `code/validation/run_analytical_fixtures.m` and the structural, archive and timing comparisons below. |
+| S2 | `results/core/source_qc.csv`, `inputs/archive/archive_manifest.csv` and `results/geometry/new_queries.csv`. |
+| S3 | `inputs/geometry/section_variant_catalog.json` and the design and model files for each variant. |
+| S4 | `figure_data/data/F05_verification.csv`. Take the largest residual across the three load cases of each variant. |
+| S5 | `figure_data/data/F09_positive_ordering.csv` and `results/core/evaluations.csv`. Calculate the quantiles by interpolating at rank p(n−1) starting from zero. |
+| S6 | `results/core/combined_domain_summary.csv` and `results/core/uncertainty.csv`. Use one acceptance decision per query, width and half-width. |
+| S7 | `checks/science/competing_explanations_summary.csv` and the associated node and curve tables. |
+| S8 | `results/archive/full/record_qc.csv`. Group by design load case and give each record equal weight. |
+| S9 | `results/archive/full/overall_domain_summary.csv` and `results/archive/full/domain_summary.csv`. |
+| S10 | `results/envelopes/envelopes.csv`. Use the equal-width approximations and multiply the signed errors by 100. |
+| S11 | `code/efficiency/run_efficiency.m`, `results/efficiency/numerical_consistency.csv` and `code/efficiency/independent_efficiency_check.py`. |
+| S12 | `results/efficiency/known_144_query_summary.csv` and `results/efficiency/repeat/known_144_query_summary.csv`. Use `results/efficiency/paired_primary_contrasts.csv` and its counterpart in `repeat` for the ratios. |
+
+### Interpreting the tail calculations
+
+In `study/results/envelopes/tail_intervals.csv`, the columns `Lower` and `Upper` describe the prescribed interval. `ExactLower` and `ExactUpper` delimit the largest connected interval of equality containing that interval. A lower limit of zero denotes all positive coefficients up to the upper bound. `FirstHighKnee` and `IsolatedEquality` are defined when the upper tail has at least three ranges. Coefficients are in MPa/(N m). Signed errors are fractions. The suffixes 0, 2, 5 and 10 give relative half-widths in percent. `Accepted` refers to the prescribed interval and `Exact` to the interval derived from the changed weights. For an individual query, select its channel, `Method = Domain`, `Policy = direct` and the specified factor in `study/results/core/evaluations.csv`. The ratio of `Damage` to `ReferenceDamage` minus one gives the signed error without fallback. The main coverage and timing comparisons use the prescribed bounds.
+
 ### Timing measurements
 
-The analysis aggregates two sessions of 21 paired repetitions each. The files `query_timings.csv` and `construction_timings.csv` in `study/results/efficiency` contain the first session. The corresponding files in its `repeat` subdirectory contain the second. Each session comprises 4,998 query timings and 294 construction timings with two MATLAB computational threads. Ratios are formed within repetitions before taking percentiles. To measure local execution times, use a separate copy of the generated analysis directory. The following command writes new measurements to that copy. Execution times depend on the hardware and software environment.
+The analysis aggregates two sessions of 21 paired repetitions each. The files `query_timings.csv` and `construction_timings.csv` in `study/results/efficiency` contain the first session. The corresponding files in its `repeat` subdirectory contain the second. Each session comprises 4,998 query timings and 294 construction timings with two MATLAB computational threads. Ratios are formed within repetitions before taking percentiles.
+
+For each channel and in-range batch size, `first_batch_ratios.csv` gives the time for full summation divided by that for the full index, with one construction included on each side. The two costs were measured in separate blocks. Each estimate sums the per-call construction and evaluation times at the same repetition number. MinAlignedRatio and MaxAlignedRatio bound this ratio over all 21 × 21 combinations of the two blocks. Methods remain paired within each block. These extremes assess the effect of block alignment. The sample size for the quantiles remains 21.
+
+To measure local execution times, use a separate copy of the generated analysis directory. The following command writes new measurements to that copy. Execution times depend on the hardware and software environment.
 
 ```matlab
 trial = tempname;
@@ -60,4 +89,4 @@ run_efficiency('benchmark', trial);
 
 ## Drawings
 
-The [panel map](artwork/Panel_sources.csv) gives the data and the plotting function for each panel of Figs. 1–11, Figs. S1–S4 and the graphical abstract. Follow the [drawing instructions](artwork/README.md) to generate editable PowerPoint, MATLAB and Illustrator files and vector exports. The drawing program accepts either the distributed tables or the fresh directory printed by the analysis entry point.
+The [panel map](artwork/Panel_sources.csv) gives the data and the plotting function for each panel of Figs. 1–11, Figs. S1–S5 and the graphical abstract. Follow the [drawing instructions](artwork/README.md) to generate editable PowerPoint, MATLAB and Illustrator files and vector exports. The drawing program accepts either the distributed tables or the fresh directory printed by the analysis entry point.

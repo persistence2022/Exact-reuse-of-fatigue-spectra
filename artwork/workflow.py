@@ -35,13 +35,15 @@ def inputs(f):
  f.text(43,22.5,'87.5 m',10.35,blue)
  f.text(43,146,'N–G03',10.1,ink)
  f.group('a / Moment ranges')
- f.text(83,81,'log_{10} ~n~',10.8,ink,rot=-90)
+ f.text(78,81,'log_{10} ~n~',10.8,ink,rot=-90)
  for j in (0,1):
   x,y=source(j,.5)[:2];c=channel[j];xmax=[165,15.5][j]
   b=71+j*60;left=99;right=241
   a=Ax(f,(left,b-34,right-left,34),(0,xmax),(-2,10))
   f.group('a / '+['Bending','Torsion'][j])
   f.line(left,b,right,b,slate,.65);f.line(left,b-34,left,b,slate,.65)
+  for yy in (-2,10):
+   f.line(left-1.65,a.Y(yy),left,a.Y(yy),slate,.55);f.text(left-3.3,a.Y(yy),fmt(yy),8.9,slate,'right')
   for xx,yy in zip(x,y):a.stem(xx,yy,-2,c,.70)
   f.text(left+13,b-42,channels[j],11.75,c)
   f.text(right,b-42,str(len(x))+' ranges',10.25,c,'right','b')
@@ -154,11 +156,11 @@ def validate(f):
  for j,y in enumerate(v.QueryMedianSeconds):
   f.rect(346,519+5.72*j,45*y/v.QueryMedianSeconds.max(),3.15,colors[j])
  f.text(399,525,'7 methods',11.35,ink,'left','b')
- f.text(399,541,'21 paired repetitions',9.85,slate,'left')
+ f.text(399,541,'2 × 21 paired trials',9.85,slate,'left')
  f.text(399,556,'Time and storage',10.15,ink,'left')
 def F01():
  f=Fig('F01',566)
- f.source={'a':'results/geometry/N_G03/geometry_elements.csv, results/core/spectra.csv. The lattice is shown up to 81.9 m. The separate section mark is at 87.5 m. The vertical scale in both spectra runs from −2 to 10 in log10 cycle weight.','b, c':'Main manuscript, Eqs. (1), (2), (6), (9) and (10). The ranges in (c) illustrate set membership. Spacing and weights are schematic, with both boundaries assigned to the tails.','d, e':'results/core/domains.csv and nodes.csv, My_Domain0.5. The shaded region is the open interior. The two tail endpoints and the eight interior ranges have their actual coordinates.','f':'results/geometry/{N,X3}_G03/geometry_elements.csv. inputs/archive/archive_my_timehistories.f64le, record 1, first 241 samples at 0.05 s, time relative to the first sample. results/efficiency/known_144_query_summary.csv, median query times ordered as in Fig. 11a. The three small glyphs are unscaled illustrations of the test families.'}
+ f.source={'a':'results/geometry/N_G03/geometry_elements.csv, results/core/spectra.csv. The lattice is shown up to 81.9 m. The separate section mark is at 87.5 m. The vertical scale in both spectra runs from −2 to 10 in log10 cycle weight.','b, c':'Main manuscript, Eqs. (1), (2), (6), (9) and (10). The ranges in (c) illustrate set membership. Spacing and weights are schematic, with both boundaries assigned to the tails.','d, e':'results/core/domains.csv and nodes.csv, My_Domain0.5. The shaded region is the open interior. The two tail endpoints and the eight interior ranges have their actual coordinates.','f':'results/geometry/{N,X3}_G03/geometry_elements.csv. inputs/archive/archive_my_timehistories.f64le, record 1, first 241 samples at 0.05 s, time relative to the first sample. results/efficiency/known_144_query_summary.csv, first-session median query times ordered as in Fig. 11a. Two sessions each used 21 paired repetitions. The three small glyphs are unscaled illustrations of the test families.'}
  f.note='Load spectrum compression and fatigue assessment. Each moment spectrum is fixed while the positive stress-transfer coefficient varies. The continuous fatigue law uses exponents 5 below and 3 above the knee. The logarithmic derivative applies between crossings. The interval containment test assumes unchanged loads and fatigue law. The validation branches use separate data.'
  inputs(f);law(f);partition(f);example(f);route(f);validate(f)
  f.save()
@@ -174,13 +176,13 @@ def GA():
  proj=tower(f,'N',53,168,90,angle=25,el=10,pen=1.09,top=True);fixed(f,proj)
  f.text(53,61,'87.5 m',10.5,slate)
  f.text(53,187,'~s~ = ~ar~',13,ink)
- link(f,[(88,125),(115,125)],slate,1.37)
+ link(f,[(86,125),(108,125)],slate,1.37)
  f.group('a / Damage per cycle')
  a=Ax(f,[23,205,75,42],(-1,1),(-5,3))
  f.line(a.l,a.b,a.r,a.b,slate,.72);f.line(a.l,a.b,a.l,a.t,slate,.72)
  a.curve([-1,0],[-5,0],blue,1.65);a.curve([0,1],[0,3],orange,1.65)
  f.circ(a.X(0),a.Y(0),2.13,ink)
- f.text(8,224,'ln ~g~',10.8,ink,rot=-90);f.text(64,257,'ln (~s~/~s~_{k})',10.3,ink)
+ f.text(8,225,'ln [~N~_{k} ~g~(~s~)]',9.7,ink,rot=-90);f.text(64,257,'ln (~s~/~s~_{k})',10.3,ink)
  f.text(37,217,'5',11.5,blue,f='b');f.text(86,228,'3',11.5,orange,f='b')
  f.panel(2,119,36,234,231);f.text(143,44,'Which ranges matter?',12.9,ink,'left','b')
  f.group('b / Numerical example')
@@ -188,10 +190,12 @@ def GA():
  f.text(173,64,'94 ranges',11.25,ink,f='b')
  f.text(307,64,channels[0]+', ~β~ = 0.5',11,ink)
  for i,(xt,yt)in enumerate([(x,y),(xx,yy)]):
-  b=[133,217][i];a=Ax(f,[133,b-56,212,56],(-2,165),(-2,10))
+  b=[133,217][i];a=Ax(f,[140,b-56,205,56],(-2,165),(-2,10))
   f.group('b / '+['Full','Retained'][i])
   a.vspan(l,h,paleG);f.line(a.l,b,a.r,b,slate,.69);f.line(a.l,a.t,a.l,b,slate,.69)
-  f.text(a.l-9,b-28,'log_{10} ~n~',9.8,slate,rot=-90)
+  f.text(a.l-21,b-28,'log_{10} ~n~',9.8,slate,rot=-90)
+  for yy1 in (-2,4,10):
+   f.line(a.l-1.7,a.Y(yy1),a.l,a.Y(yy1),slate,.58);f.text(a.l-3.35,a.Y(yy1),fmt(yy1),8.95,slate,'right')
   for xp,yp in zip(xt,yt):
    c=clamp(xp);a.stem(xp,yp,-2,c,.72 if not i else 1.05)
    f.circ(a.X(xp),a.Y(yp),.76 if not i else 1.49,c if not i else paper,c,.28 if not i else .91)
@@ -220,7 +224,7 @@ def GA():
  f.eq(445,179,'8.88 × 10^{−16}','error',13.45,green)
  f.line(378,195,512,195,grid,.71)
  f.text(445,209,'Storage for both spectra',10.55,ink)
- f.text(445,231,'31.0% less',16.9,green,f='b')
+ f.text(445,231,'31.0 % less',16.9,green,f='b')
  f.text(445,252,'2 784 → 1 920 bytes',11.15,ink)
  f.group('Common conditions');f.line(5,272,520,272,grey,.62)
  f.text(262.5,286,'Keep each interior weight and one power sum per tail',12.4,ink,f='b')

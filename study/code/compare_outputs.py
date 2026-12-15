@@ -8,7 +8,7 @@ measured={'results/efficiency/'+folder+name+'_timings.csv' for folder in ('','re
 targets=sorted({p.relative_to(a.source).as_posix() for folder,pattern in
     [('results','**/*.csv'),('figure_data/data','*.csv'),('checks/science','*.csv')]
     for p in (a.source/folder).glob(pattern)}-measured)
-assert len(targets)==171,('Unexpected number of published tables',len(targets))
+assert len(targets)==175,('Unexpected number of published tables',len(targets))
 rows=[];hashes=[]
 for rel in targets:
     old=a.source/rel;new=a.reproduction/rel

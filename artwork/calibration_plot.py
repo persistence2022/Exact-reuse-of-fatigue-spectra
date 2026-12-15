@@ -34,7 +34,7 @@ def S04():
  a.frame(range(10),[0,4,8,12,16],'Added calibration points','Free dimensions',yto=27)
  hdr(a,keys,gap=16,sz=10.1)
  for j,scheme in enumerate(grp):
-  v=n[n.Design==scheme];a.curve(v.Added,v.Unresolved,vals[j],1.22,lines[j])
+  v=n[n.Design==scheme];a.curve(v.Added.values+[-.19,0,.19][j],v.Unresolved,vals[j],1.22,lines[j])
  for j,scheme in enumerate(grp):
   v=n[n.Design==scheme]
   a.dots(v.Added.values+[-.19,0,.19][j],v.Unresolved.values,vals[j],markers[j],1.91,paper,.91)
@@ -56,7 +56,7 @@ def S04():
  a.frame(range(10),[0,.01,.02,.03,.04,.05],'Added calibration points','Maximum error (%)',yto=39)
  hdr(a,keys,gap=16,sz=10.1)
  for j,scheme in enumerate(grp):
-  v=n[n.Design==scheme];a.curve(v.Added,v.MaxError*100,vals[j],1.25,lines[j])
+  v=n[n.Design==scheme];a.curve(v.Added.values+[-.19,0,.19][j],v.MaxError*100,vals[j],1.25,lines[j])
  for j,scheme in enumerate(grp):
   v=n[n.Design==scheme];a.dots(v.Added.values+[-.19,0,.19][j],v.MaxError.values*100,vals[j],markers[j],1.91,paper,.91)
  f.save()

@@ -60,6 +60,29 @@ for baseline,optimized in [('DomainDensePooled','DomainIndexPooled'),('DomainDen
     ratios=[real[baseline,i]/real[optimized,i] for i in range(1,22)]
     contrasts.append(dict(Baseline=baseline,Optimized=optimized,MedianPairedRatio=st.median(ratios),P10=percentile(ratios,.1),P90=percentile(ratios,.9)))
 write('paired_primary_contrasts.csv',contrasts)
+# Combine the separately timed construction and query blocks by repetition.
+# Every inner loop has already been divided by its number of calls.
+construction={(r['Channel'],r['Method'],int(r['Repetition'])):float(r['Seconds']) for r in build}
+batch=[]
+for channel in ('My','Mz'):
+    for size in (1,16,128,1024):
+        times={(r['Method'],int(r['Repetition'])):float(r['Seconds']) for r in query
+               if r['Channel']==channel and r['Workload']=='synthetic'
+               and int(r['QueryCount'])==size and float(r['OutsideFraction'])==0}
+        assert len(times)==len(methods)*21
+        def ratio(i,j):
+            def total(method):
+                return construction[channel,method,i]+times[method,j]
+            return total('PooledDense')/total('FullPrefix')
+        v=[ratio(i,i) for i in range(1,22)]
+        # Keep the two methods paired within each block. Vary the link between blocks.
+        alignments=[ratio(i,j) for i in range(1,22) for j in range(1,22)]
+        batch.append(dict(Channel=channel,QueryCount=size,OutsideFraction=0,
+                          PairedRepetitions=len(v),MedianRatio=st.median(v),
+                          P10=percentile(v,.1),P90=percentile(v,.9),
+                          MinAlignedRatio=min(alignments),MaxAlignedRatio=max(alignments)))
+write('first_batch_ratios.csv',batch)
+
 report={'session':2 if OUT!=BASE else 1,'query_timing_records':len(query),'construction_timing_records':len(build),'method_count':len(methods),
         'all_timing_max_relative_error':max(float(r['MaxRelError']) for r in query),
         'interpretation':'P10 and P90 are the 10th and 90th percentiles across 21 paired timing repetitions.',
