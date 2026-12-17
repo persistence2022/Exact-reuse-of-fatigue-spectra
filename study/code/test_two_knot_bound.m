@@ -1,6 +1,4 @@
 function test_two_knot_bound()
-% Include zero and one crossing, two directions of the slope change, and an
-% example with three crossings in which branch data at both ends coincide.
 rng(31415,'twister');c.KneeStress=1;c.KneeCycles=10;
 N=0;
 for pair=[5 3;3 5;4.2 2.6;2.6 4.2]'

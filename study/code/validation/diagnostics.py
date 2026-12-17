@@ -1,4 +1,3 @@
-"""Numerically independent verification of calibration, interval and scale diagnostics."""
 import csv, sys, json, math
 from collections import defaultdict
 from fractions import Fraction as F
@@ -15,8 +14,6 @@ def data(name):
 def close(a,b,tol=2.e-12,rel=2.e-12):
     assert math.isclose(float(a),float(b),rel_tol=rel,abs_tol=tol),(a,b)
 def exact_bands():
-    # Exact arithmetic on one band. At each end constrain the total and
-    # low-branch discrepancy using the same denominator (the original total).
     cases=0
     for ml,mh in [(5,3),(3,5),(6,2),(2,6)]:
         for ks in [[],[F(4,3)],[F(9,8),F(19,10)],[F(5,4),F(5,4)+F(1,10**7)]]:
@@ -45,7 +42,6 @@ def exact_bands():
     return cases
 
 def three_crossings():
-    """The middle crossing can be missed when only the two end responses and slopes agree."""
     r=[F(i,20)for i in (11,13,17)]
     n=[F(1)]*3
     v=[r[j-2]**3*r[j-1]**5-r[j-1]**3*r[j-2]**5 for j in range(3)]
@@ -215,9 +211,6 @@ def archive():
         size=(len(ww)+1)/len(n)
         for key,truth in zip(['CentreShare','LowerCubic','UpperCubic','MaxCubic','StorageRatio'],[frac,err[0],err[-1],max(abs(err)),size]):
             close(row[key],truth)
-        # Independent check. Sum actual damage on two disjoint sets of
-        # cycles and subtract each from the matched high-branch prediction.
-        # This uses no term from the MATLAB deficit decomposition.
         g0=mat[15]
         islow=v[15]<1
         powers=p[:16,0]**3
@@ -303,7 +296,6 @@ def decisions():
                 truth=int(lower>=global_root)+int(upper>=global_root)
                 raw=int(lower>=x)+int(upper>=x)
                 assert truth==int(f1>=1)+int(f2>=1) and raw==int(y1>=1)+int(y2>=1)
-                # Classify both ends by interval division, then sum the signs.
                 signs=[]
                 for y3 in (y1,y2):
                     bot,top=y3/(1+hi),y3/(1+lo)

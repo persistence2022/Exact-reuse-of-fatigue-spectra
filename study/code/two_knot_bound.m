@@ -1,6 +1,4 @@
 function [gain,T]=two_knot_bound(r,n,nhat,t,c)
-% Fixed load ranges. Per anchor, scale both errors by the reference total damage.
-% The multiplier is a sufficient bound for all nonnegative comparison weights.
 r=r(:);n=n(:);nhat=nhat(:);t=t(:);
 assert(numel(r)==numel(n)&&numel(n)==numel(nhat)&&all(isfinite([r;n;nhat;t])));
 assert(all(r>0)&&all(diff(r)>0)&&all(n>0)&&all(nhat>=0));

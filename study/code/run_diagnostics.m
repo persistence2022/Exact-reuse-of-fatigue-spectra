@@ -1,5 +1,4 @@
 function run_diagnostics(root)
-% Secondary analyses of finite calibration errors, query intervals and spectrum scale.
 [root,c]=analysis_setup(root);
 assert(c.LowSlope==5 && c.HighSlope==3 && c.PrimaryDomainFactor==3);
 out=fullfile(root,'results','diagnostics');
@@ -87,8 +86,6 @@ for ch=["My","Mz"]
   gErr=(G*(nh-n))./D;lErr=(L*(nh-n))./D;
   epsilon=max(abs([gErr;lErr]));residual=max(abs(C*eta));
   e=fatigue.damage_envelope(r,n,r,nh,[pts(1) pts(end)],c);
-  % At each crossing at most one line segment separates it from an anchor.
-  % Adjacent anchors give two choices when a band has a single crossing.
   [amp,T]=two_knot_bound(r,n,nh,pts,c);
   assert(e.maxAbsolute<=amp*epsilon+5e-14);
   meta(end+1,:)={ch,h,numel(pts),size(C,1),rk,sv(1),sv(rk),sv(1)/sv(rk),r(i),min(nh./n),max(abs(eta(in))),residual,epsilon,e.maxAbsolute,amp,amp*epsilon};
@@ -122,9 +119,6 @@ for t=0:1/8:1
   ep=max(abs(exact./D-1));payload=(numel(q.r)+1)/numel(r);
   e=D(j)*alpha.^3./D-1;maxE=max(abs(e));
   assert(ep<1e-12 && abs(maxE-max(abs(e([1 end]))))<1e-12 && all(diff(e)<=1e-12));
-  % Decompose the deficit relative to a centre-matched cubic prediction.
-  % p_i is the share of central damage. A cycle exactly on the knee is
-  % counted on the high branch at the centre. Its contribution is continuous.
   shares=G(j,:)'.*n/D(j);
   tau=alpha(1:j);loPart=(1-tau.^2)*f;
   high=(x>=1);v=tau*x(high)';
@@ -157,7 +151,6 @@ fatigue.write(T,fullfile(folder,[name '.csv']));
 end
 
 function classify(S,R,Q,c,out)
-% A numerical damage threshold for the separate torsion load case.
 s=S([S.channel]=="Mz");d=R([R.id]=="Mz_Domain3");
 z=Q(Q.Channel=="Mz",:);a=z.EffectiveA;
 assert(all(a>=d.b(1) & a<=d.b(2)));
@@ -188,8 +181,6 @@ tab(out,'decision_queries',values,{'RepID','QueryID','Coefficient','ReferenceDam
 end
 
 function classify_intervals(S,R,c,out)
-% 0: below on the whole interval, 1: both sides, 2: at or above throughout.
-% A screening result of -1 requests a calculation with the original ranges.
 s=S([S.channel]=="Mz");d=R([R.id]=="Mz_Domain3");
 U=readtable(fullfile(out,'requests.csv'),'TextType','string');
 U=U(U.Channel=="Mz",:);
