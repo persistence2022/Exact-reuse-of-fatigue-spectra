@@ -26,10 +26,18 @@ function Get-ShapeBounds($collection){
 $record=Get-Content -LiteralPath (Join-Path $dir ($Figure+'.json')) -Raw -Encoding utf8 | ConvertFrom-Json
 $old=@(Get-Process POWERPNT -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)
 Write-Output ('PowerPoint processes before this operation: '+($old -join ', '))
-try{$app=[Runtime.InteropServices.Marshal]::GetActiveObject('PowerPoint.Application')}catch{
- Start-Process -FilePath (Join-Path $env:ProgramFiles 'Microsoft Office/root/Office16/POWERPNT.EXE') -ArgumentList '/EMBEDDING' -WindowStyle Hidden | Out-Null
- for($iter=0;$iter -lt 60 -and $null -eq $app;$iter++){Start-Sleep -Milliseconds 300;try{$app=[Runtime.InteropServices.Marshal]::GetActiveObject('PowerPoint.Application')}catch{}}
- if($null -eq $app){throw 'Could not bind PowerPoint'}
+$app=$null
+for($attempt=0;$attempt -lt 6;$attempt++){
+ try{
+  try{$candidate=[Runtime.InteropServices.Marshal]::GetActiveObject('PowerPoint.Application')}
+  catch{$candidate=New-Object -ComObject 'PowerPoint.Application' -ErrorAction Stop}
+  if($null -eq $candidate.Presentations){throw 'PowerPoint is not ready.'}
+  $app=$candidate
+  break
+ }catch{
+  if($attempt -eq 5){throw}
+  Start-Sleep -Milliseconds 750
+ }
 }
 Write-Output ('Microsoft PowerPoint '+$app.Version+' / '+$Action+' / '+$Figure)
 $deck=$null;$factor=2.0;$ok=$false

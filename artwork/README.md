@@ -10,7 +10,7 @@ The sixteen files in `series` hold the panel data arrays for the editable MATLAB
 
 ## Environment
 
-Use 64-bit Windows, Windows PowerShell 5.1, Python 3.12 and the libraries listed in `requirements.txt`. Provide Times New Roman (regular, italic, bold and bold italic) and Cambria Math from Windows. Set `FIG_FONTS` to the font folder if these fonts are located elsewhere. The full drawing workflow uses Microsoft PowerPoint 16, MATLAB R2024b and Adobe Illustrator 30. The Office and Illustrator stages require access to their desktop applications. PowerPoint uses the registered session or the default Office16 installation. Illustrator uses its registered COM interface. For a nonstandard installation, start Illustrator first or set `ILLUSTRATOR_EXE` to the installed executable.
+Use 64-bit Windows, Windows PowerShell 5.1, Python 3.12 and the libraries listed in `requirements.txt`. Provide Times New Roman (regular, italic, bold and bold italic) and Cambria Math from Windows. Set `FIG_FONTS` to the font folder if these fonts are located elsewhere. The full drawing workflow uses Microsoft PowerPoint 16, MATLAB R2024b and Adobe Illustrator 30. The Office and Illustrator stages require access to their desktop applications. At each drawing and export step the script connects to a running PowerPoint session or starts one through COM. Illustrator uses its registered COM interface. For a nonstandard installation, start Illustrator first or set `ILLUSTRATOR_EXE` to the installed executable.
 
 ## Rebuild
 
