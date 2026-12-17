@@ -1,4 +1,4 @@
-﻿param(
+param(
  [Parameter(Mandatory=$true)][string]$BuildFolder,
  [string]$PythonExecutable='python',
  [string]$StudyRoot='',
@@ -9,7 +9,7 @@
  [switch]$NumericalOnly
 )
 $ErrorActionPreference='Stop'
-$selected=@('F01','F02','F03','F04','F05','F06','F07','F08','F09','F10','F11','S01','S02','S03','S04','S05','GA')
+$selected=@('F01','F02','F03','F04','F05','F06','F07','F08','F09','F10','F11','S01','S02','S03','S04','S05','S06','GA')
 $diagrams=@('F01','F03','GA')
 $target=[IO.Path]::GetFullPath($BuildFolder)
 if(Test-Path -LiteralPath $target){throw "Choose an unused output folder."}

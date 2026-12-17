@@ -22,7 +22,7 @@ try
  copyfile(fullfile(source,'checks','science','inputs'),fullfile(science,'inputs'));
  for name=["audit_competing_explanations.py","run_competing_explanations.m"],copyfile(fullfile(source,'checks','science',name),fullfile(science,name));end
  addpath(fullfile(work,'code'),fullfile(work,'code','geometry'),fullfile(work,'code','archive'),fullfile(work,'code','efficiency'),fullfile(work,'code','validation'),science);
- names={'prepare_spectra','evaluate_spectra','run_geometry','run_archive_analysis','run_efficiency','run_competing_explanations'};
+ names={'prepare_spectra','evaluate_spectra','run_geometry','run_archive_analysis','run_efficiency','run_competing_explanations','run_diagnostics','two_knot_bound'};
  for j=1:numel(names),resolved=which(names{j});assert(startsWith(resolved,work),'Analysis:Resolution','Wrong function copy: %s',resolved);fprintf('RESOLVED %s %s\n',names{j},resolved);end
  t=tic;py(fullfile(work,'code','geometry','check_geometry_inputs.py'),{});finish('geometry_input_independent',toc(t),'fresh Python section, stiffness, mass and units audit');
  t=tic;geometry_preflight(work);finish('geometry_preflight',toc(t),'fresh analytical beam, spring and observed calibration replay; 9 verification RHS');
@@ -35,6 +35,7 @@ try
  t=tic;assert(~isfolder(fullfile(work,'results','archive')));run_archive_analysis(work,'full');L=readtable(fullfile(work,'results','archive','full','record_execution_log.csv'),'TextType','string');assert(height(L)==342&&all(L.status=="computed"));finish('archive_342_histories',toc(t),'all 342 records computed from binary histories; zero cached records');
  t=tic;evaluate_spectra(work);finish('formal_core_144_queries',toc(t),'fresh 4608 method-query records plus uncertainty and mechanism grids');
  t=tic;test_envelopes();run_envelopes(work);tail_extension(work);calibration_design(work);py(fullfile(work,'code','validation','calibration_exact.py'),{work});py(fullfile(work,'code','validation','envelopes.py'),{work});finish('continuous_extrema',toc(t),'signed error extrema and independent multiprecision checks');
+ t=tic;test_two_knot_bound();run_diagnostics(work);py(fullfile(work,'code','validation','diagnostics.py'),{work});finish('interval_and_scale_diagnostics',toc(t),'crossing bounds, finite calibration errors, local intervals and spectrum scaling');
  t=tic;py(fullfile(work,'code','validation','independent_analysis_check.py'),{'--root',work});finish('formal_core_independent',toc(t),'fresh Python reconstruction from original positive bins');
  t=tic;py(fullfile(work,'code','archive','verify_archive_python.py'),{'--stage-root',work});py(fullfile(work,'code','archive','verify_archive_knee_events.py'),{'--stage-root',work});finish('archive_independent_and_knees',toc(t),'fresh Python rainflow, damage and all swept knee/adjacent float probes');
  for name=["spectra.csv","domains.csv","nodes.csv","queries.csv","sn_config.json"]

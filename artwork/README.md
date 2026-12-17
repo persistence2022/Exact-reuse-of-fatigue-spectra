@@ -2,11 +2,11 @@
 
 ## Files and data
 
-The default workflow produces F01 to F11, S01 to S05 and GA in publication order. Each named file in `scenes` contains the complete drawing in page coordinates. Each scene specifies its dimensions, bounding boxes, graphic primitives, text runs and sources. The origin is at the upper left, with distances in points. The PDF exporter maps this convention to a lower-left origin. PowerPoint uses a twofold canvas and MATLAB uses a 1.5-fold canvas, including stroke widths and type sizes. Rescale uniformly for placement.
+The default workflow produces F01 to F11, S01 to S06 and GA in publication order. Each named file in `scenes` contains the complete drawing in page coordinates. Each scene specifies its dimensions, bounding boxes, graphic primitives, text runs and sources. The origin is at the upper left, with distances in points. The PDF exporter maps this convention to a lower-left origin. PowerPoint uses a twofold canvas and MATLAB uses a 1.5-fold canvas, including stroke widths and type sizes. Rescale uniformly for placement.
 
 `Panel_sources.csv` maps each panel to its drawing code and inputs. Data paths start at `study`, with the exceptions of the numerical series in this directory and the equations in the paper. Retain the names of the data files, including the numbers in `figure_data/data`. These numbers label data tables. For example, F05 data tables supply Fig. 3 and F09 tables supply Fig. 7.
 
-The fifteen files in `series` hold the panel data arrays for the editable MATLAB drawings. The tile numbers and within-tile object order identify the arrays for comparison. A null in a discontinuous reference line denotes a break. For analysis, use the physical variables in the study tables. The plotting modules apply unit conversions, statistical summaries and coordinate transformations before drawing. The supplied input archive and analysis entry point are independent of the graphical software.
+The sixteen files in `series` hold the panel data arrays for the editable MATLAB drawings. The tile numbers and within-tile object order identify the arrays for comparison. A null in a discontinuous reference line denotes a break. For analysis, use the physical variables in the study tables. The plotting modules apply unit conversions, statistical summaries and coordinate transformations before drawing. The supplied input archive and analysis entry point are independent of the graphical software.
 
 ## Environment
 
@@ -21,7 +21,7 @@ $target = Join-Path $env:TEMP ('tower_figures_' + [guid]::NewGuid().ToString('N'
 .\Rebuild.ps1 -BuildFolder $target -PythonExecutable python -MatlabExecutable matlab
 ```
 
-Supply absolute executable paths if the selected programs are outside PATH. The default input is `../study`. To draw from a fresh calculation, append `-StudyRoot` followed by the quoted path printed by `disp(report.reproduction_directory)` in MATLAB. Run one reconstruction at a time. To reproduce the fourteen quantitative figures from the study tables without desktop applications, use
+Supply absolute executable paths if the selected programs are outside PATH. The default input is `../study`. To draw from a fresh calculation, append `-StudyRoot` followed by the quoted path printed by `disp(report.reproduction_directory)` in MATLAB. Run one reconstruction at a time. To reproduce the fifteen quantitative figures from the study tables without desktop applications, use
 
 ```powershell
 $target = Join-Path $env:TEMP ('tower_plots_' + [guid]::NewGuid().ToString('N'))
@@ -32,9 +32,9 @@ Use `-FromScenes` for a full reconstruction from the supplied drawing coordinate
 
 ## Drawing procedure
 
-1. `build.py` creates the quantitative masters and scene descriptions. The calculation of Fig. 4 includes independent damage sums and branch fractions. Fig. 5 recomputes the interior and tail discrepancies before applying the plotted lower bound. Figs. 7 and S4 use the interval extrema and the calibration designs. Fig. S5 compares the prescribed and exact intervals and shows where the signed error changes sign. Fig. 10 reports the first timing session. Fig. 11 compares the same tower queries in both sessions, using the paired measurements of construction and evaluation time.
+1. `build.py` creates the quantitative masters and scene descriptions. The calculation of Fig. 4 includes independent damage sums and branch fractions. Fig. 5 compares calibration designs. Fig. S4 checks interior and tail discrepancies before applying the display floor and shows how calibration residuals propagate to damage. Fig. 7 uses all crossing locations, including those introduced by binning. Fig. S5 compares the prescribed and exact intervals and shows where the signed error changes sign. Fig. S6 uses the torsion interval, the threshold calculation and the 342 records at nine reference ranges. Fig. 10 reports the first timing session. Fig. 11 compares the same tower queries in both sessions, using the paired measurements of construction and evaluation time.
 2. For F01, F03 and GA, `make_office.py` prepares a blank, single-slide canvas and speaker notes. `powerpoint.ps1` draws the geometry with PowerPoint. The bundling step groups related objects and adds text runs and native Office mathematics. PowerPoint then exports each final slide to PDF. Use these exported PDFs for the three diagrams. The intermediate drawings from the first step serve only to lay out their elements.
-3. `render_native.m` creates fifteen editable FIG files (F02–F11 and S01–S05), reopens them and checks object counts. The display axes are a drawing canvas. Use `f.UserData.Sources`, `f.UserData.Series` and `f.UserData.PanelBoxes` to locate the input tables, comparison arrays and panel positions. Native MATLAB text metrics and dash lengths can vary with the renderer.
+3. `render_native.m` creates sixteen editable FIG files (F02–F11 and S01–S06), reopens them and checks object counts. The display axes are a drawing canvas. Use `f.UserData.Sources`, `f.UserData.Series` and `f.UserData.PanelBoxes` to locate the input tables, comparison arrays and panel positions. Native MATLAB text metrics and dash lengths can vary with the renderer.
 4. `emf.py` converts PDF paths to Windows Enhanced Metafiles and tests the records for embedded bitmaps. `illustration.ps1` creates editable AI files from the vector masters and exports EPS and SVG with glyph outlines. `previews.py` renders lossless PNGs at 7,500 pixels across and 1,000 dpi from the finished PDFs. Use the named figure files for publication. The auxiliary canvases, text bounds and test renders that appear in the working directory are intermediate files.
 
 ## Graphic conventions

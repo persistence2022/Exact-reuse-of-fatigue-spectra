@@ -1,13 +1,13 @@
 from engine import *
 knee=45*(2./10.)**(1./3.)
-controls='results/theory_controls/'
+control_dir='results/theory_controls/'
 def meth(k,a,n):
  m=n[n.RepID==k]
  r=m.Range.to_numpy()[:,None];p=r*a[None,:]/knee
  g=np.where(p<1,p**5,p**3)*m.Count.to_numpy()[:,None]/1e7
  return g.sum(axis=0),np.where(p<1,g,0).sum(axis=0)/g.sum(axis=0)
 def fixture():
- t=csv(controls+'counterexample_curve');u=csv(controls+'counterexample_nodes')
+ t=csv(control_dir+'counterexample_curve');u=csv(control_dir+'counterexample_nodes')
  y1=t.A.to_numpy()[:,None]*u.Range.to_numpy();g1=np.where(y1<1,y1**5,y1**3)
  D=g1@u.SourceCount.to_numpy();Dhat=g1@u.CompressedCount.to_numpy()
  np.testing.assert_allclose([D,Dhat],[t.SourceDamage,t.CompressedDamage],rtol=1e-13)
@@ -31,7 +31,7 @@ def controls_panel(f,i,rows,direct):
    f.leg(a.r-7,a.t+14+k*12.3,[v],'right',sz=10)
 def F04():
  rows=[0,169,338,496];f=Fig('F04',rows[-1])
- f.source={'a–d':'results/core/mechanism.csv, results/core/domains.csv, results/core/nodes.csv, calibration coefficients in series/F04.json','ef':controls+'counterexample_curve.csv'}
+ f.source={'a–d':'results/core/mechanism.csv, results/core/domains.csv, results/core/nodes.csv, calibration coefficients in series/F04.json','ef':control_dir+'counterexample_curve.csv'}
  t=csv('results/core/mechanism');ddom=csv('results/core/domains');nodes=csv('results/core/nodes')
  for i in range(1,5):
   j=(i-1)%2;ch=['My','Mz'][j];top=i<=2
@@ -69,7 +69,7 @@ def F04():
  f.save()
 def S01():
  rows=[0,164,328,493];f=Fig('S01',rows[-1]);t,u=fixture()
- f.source={'a–d':controls+'counterexample_nodes.csv and counterexample_curve.csv','e':controls+'knee_jump_curve.csv','f':controls+'domain_boundary_curve.csv'}
+ f.source={'a–d':control_dir+'counterexample_nodes.csv and counterexample_curve.csv','e':control_dir+'knee_jump_curve.csv','f':control_dir+'domain_boundary_curve.csv'}
  a=panelaxis(f,1,rows,(.45,3.55),(0,15),offset=(42,24,8,33))
  a.frame([1,2,3],[0,3,6,9,12,15],'Range ~r~','Cycle weight ~n~',xtl=['0.5','1.5','2'],yto=30)
  a.bar(np.arange(1,4)-.18,u.SourceCount,blue,.325);a.bar(np.arange(1,4)+.18,u.CompressedCount,orange,.325)
@@ -89,14 +89,14 @@ def S01():
  controls_panel(f,3,rows,False);controls_panel(f,4,rows,True)
  a=panelaxis(f,5,rows,(.59,1.36),(0,8),offset=(42,23,8,33))
  a.frame([.6,.8,1,1.2,1.35],[0,2,4,6,8],'Coefficient ~a~','Right derivative d~D~/d~x~',yto=32)
- d=csv(controls+'knee_jump_curve')
+ d=csv(control_dir+'knee_jump_curve')
  a.curve(d.A,d.LeftDerivative,blue,1.46);a.curve(d.A,d.RightDerivative,orange,1.46)
  a.curve([1,1],[3,5],slate,.97,dot);a.dots([1],[5],blue,'o',2.6,paper,1.2);a.dots([1],[3],orange,'o',2.6)
  hdr(a,[('5~a~^{5}  (~a~ < 1)',blue,'o',None,paper),('3~a~^{3}  (~a~ ≥ 1)',orange,'o')],sz=10,gap=16)
  a.label(1,3.47,'−2',10.4,slate,'right',-6)
  a=panelaxis(f,6,rows,(.122,8.18),(-1.2,7.45),lx=True,offset=(42,23,8,33));a.vspan(.5,2,paleG)
  a.frame([.125,.25,.5,1,2,4,8],[-1,0,2,4,6],'Coefficient ~a~','Damage error (%)',yto=32)
- v=csv(controls+'domain_boundary_curve');mask=v.Inside.to_numpy()
+ v=csv(control_dir+'domain_boundary_curve');mask=v.Inside.to_numpy()
  a.hline(0,slate,.75,dot)
  a.curve(v.A,v.ErrorPct,green,1.33,dot)
  a.curve(v.A[mask],v.ErrorPct[mask],green,1.48);a.dots([.5,2],[0,0],green,'o',2.38)
@@ -104,8 +104,8 @@ def S01():
  f.save()
 
 
-def F05():
- name='F05';rows=[0,165,330,496];f=Fig(name,rows[-1])
+def controls(f,rows,main):
+ name='F05'
  curves=csv('checks/science/competing_explanations_curves')
  info=csv('checks/science/competing_explanations_information')
 
@@ -124,9 +124,9 @@ def F05():
   assert bool(max(expected)<=1e-10)==row.IntervalInformationSatisfied
  info=info[info.Domain=='training_hull']
  method=curves.Control.unique().tolist();assert method==['count_and_training','count_training_and_global_moments','count_training_global_moments_and_branch_share']
- f.source={'a–d':'checks/science/competing_explanations_curves.csv','ef':'checks/science/competing_explanations_information.csv, training_hull'}
+
  styles=[(blue,None,'o'),(orange,dash,'s'),(green,dd,'^')]
- for i in range(1,7):
+ for i in (range(1,5) if main else range(5,7)):
   j=(i-1)%2;ch=['My','Mz'][j];t=curves[curves.Channel==ch];cs=info[info.Channel==ch]
   l=cs.Lower.iloc[0]*1e6;h=cs.Upper.iloc[0]*1e6
   if i<=4:
@@ -151,16 +151,25 @@ def F05():
     a.curve(x,y,c,[1.32,1.16,1.16][k],ds,m,paper,1.63,ix,.82)
    hdr(a,[keytext(channels[j],channel[j])]+[('C'+str(k+1),c,m,d,paper) for k,(c,d,m) in enumerate(styles)]+([keypatch('Calibration',paleG,green)]if i<=2 else []),gap=9,sz=9.85)
   else:
-   a=panelaxis(f,i,rows,(.46,3.54),(1.4e-16,5),ly=True,offset=(43,23,9,34))
+   a=panelaxis(f,i-4,rows,(.46,3.54),(1.4e-16,5),ly=True,offset=(43,23,9,34))
    a.frame([1,2,3],tk([-15,-12,-9,-6,-3,0]),'Interval condition','Relative discrepancy',xtl=['Interior','Low tail','High tail'],yto=36,minory=True)
    a.hline(1e-10,slate,1.02,dot)
    for k,key in enumerate(method):
     val=cs.loc[cs.Control==key,['MaximumInteriorCountRelativeError','LowerTailMomentRelativeError','UpperTailMomentRelativeError']].to_numpy().ravel()
     c,ds,m=styles[k];x=np.arange(1,4)+(k-1)*.17
     y=np.maximum(1e-15,val)
-    np.testing.assert_allclose(y,xy('F05',i,3-k)[1],rtol=1.e-11)
-    a.dots(x,y,c,m,2.65,paper,1.24)
+    np.testing.assert_allclose(y,xy('S04',i-4,3-k)[1],rtol=1.e-11)
+    last=3 if j==0 else 2
+    a.dots(x[:last],y[:last],c,m,2.65,paper,1.24)
+   if j==1:a.label(3,1.e-5,'Empty',10,slate)
    hdr(a,[keytext(channels[j],channel[j])]+[('C'+str(k+1),c,m,'point',paper)for k,(c,d,m)in enumerate(styles)]+[('Tolerance',slate,None,dot)],sz=10,gap=11)
+
+def F05():
+ from calibration_plot import placement
+ rows=[0,148,296,441,590];f=Fig('F05',rows[-1])
+ f.source={'abcd':'checks/science/competing_explanations_curves.csv','e':'results/envelopes/crossings.csv and results/envelopes/placements.csv','f':'results/envelopes/placements.csv','g':'results/envelopes/calibration.csv','h':'results/envelopes/gap_patterns.csv'}
+ controls(f,rows,True)
+ placement(f,rows)
  f.save()
 def F06():
  name='F06';rows=[0,181,356];f=Fig(name,rows[-1]);sp=csv('results/core/spectra');nodes=csv('results/core/nodes')

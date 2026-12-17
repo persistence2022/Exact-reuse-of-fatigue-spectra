@@ -35,7 +35,7 @@ def F07():
   for k,t in enumerate(v.itertuples()):
    a.label(t.Factor,10**(-6.05),f'{t.DomainNodes}/{t.UniformOccupiedNodes}',9.24,ink)
   hdr(a,[keytext(channels[j],channel[j]),('Interval',green,'o',None,paper),('Equal width',orange,'s',dash,paper)],gap=15,sz=10)
- f.source['ef']='results/envelopes/binned_curves.csv, results/envelopes/envelopes.csv and results/core/nodes.csv'
+ f.source['ef']='results/envelopes/binned_curves.csv, results/envelopes/envelopes.csv, results/core/nodes.csv and results/diagnostics/torsion_detail.csv'
  t=csv('results/envelopes/binned_curves')
  t=t[(t.Channel=='Mz')&(t.Factor==3)]
  h=csv('results/envelopes/envelopes')
@@ -75,6 +75,10 @@ def F07():
    for mask,c,m in [(full&~common,blue,'v'),(common,slate,'o'),(new,purple,'^')]:
     sel=mask&ix
     a.dots(x[sel].values,y[sel].values,c,m,2.62,paper,1.16)
+   detail=csv('results/diagnostics/torsion_detail')
+   peak=detail[detail.Peak==1].iloc[0];xm=peak.Coefficient*1e6;ym=peak.SignedError*100
+   assert np.min(np.abs(x[new]-xm))<1e-12 and peak.NewKnee==1 and abs(ym-.06782)<.00001
+   a.label(xm,ym,'+'+format(ym,'.4f'),9.95,purple,'left',dx=8,dy=-4,f='b')
    a.label(r.AtMax*1e6,100*r.SignedMax,'+'+format(100*r.SignedMax,'.4f'),9.95,purple,'right',dx=-8,dy=1,f='b')
    a.label(r.AtMin*1e6,100*r.SignedMin,clean(format(100*r.SignedMin,'.4f')),9.95,blue,'right',dx=-12,dy=-18,f='b')
    f.line(a.X(r.AtMin*1e6)-19,a.Y(100*r.SignedMin)-12,a.X(r.AtMin*1e6)-2.1,a.Y(100*r.SignedMin)-3.5,blue,.7)

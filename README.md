@@ -13,7 +13,7 @@ report = RUN_REPRODUCIBILITY('all', ...
 disp(report.reproduction_directory)
 ```
 
-Use a short, unused working path, with room for the nested output directories. The entry point reads the package and writes to the specified work directory. It re-extracts the loading histories, recomputes 36 structural load cases for 12 section variants, evaluates the 144 tower queries, constructs six perturbations of the calibration spectra and calculates interval extrema and calibration ranks. The archive analysis evaluates 25 coefficient intervals for each of 342 records. The comparisons use newly generated numerical tables and the supplied reference values.
+Use a short, unused working path, with room for the nested output directories. The entry point reads the package and writes to the specified work directory. It re-extracts the loading histories, recomputes 36 structural load cases for 12 section variants, evaluates the 144 tower queries, constructs six perturbations of the calibration spectra and calculates interval extrema and calibration ranks. The archive analysis evaluates 25 coefficient intervals for each of 342 records. The workflow also propagates finite calibration errors, classifies the torsion queries at unit damage and moves each normalized evaluation interval to nine positions. The comparisons cover 187 recalculated tables and their supplied reference values.
 
 The run summary is written to `execution_report.json` in the work directory. Within `report.reproduction_directory`, `results` holds the new estimates and `checks/result_equivalence.csv` reports differences by column. The numerical comparison uses an absolute tolerance of 5 × 10⁻¹⁴ plus 3 × 10⁻¹² times the larger absolute value. The scientific tolerances and the coefficient ranges are specified in [the evaluation design](study/config/evaluation_protocol.txt). The supplementary calculations are in the `supplement` directory of the run.
 
@@ -55,6 +55,7 @@ The paths below start in `study`. Tables 1 and 2 describe the inputs above and t
 |---|---|
 | 3 | `results/core/domains.csv`, `results/core/nodes.csv` and `results/efficiency/payload.csv`. Count eight bytes per binary64 value, including scalars. |
 | 4 | `results/efficiency/first_batch_ratios.csv` and `results/efficiency/repeat/first_batch_ratios.csv`. |
+| 5 | `results/diagnostics/interval_decisions.csv` and `results/diagnostics/interval_decision_queries.csv`. The classes use both endpoints of each torsion request. |
 | S1 | `code/validation/analytical_curves.py`, `code/validation/run_analytical_fixtures.m` and the structural, archive and timing comparisons below. |
 | S2 | `results/core/source_qc.csv`, `inputs/archive/archive_manifest.csv` and `results/geometry/new_queries.csv`. |
 | S3 | `inputs/geometry/section_variant_catalog.json` and the design and model files for each variant. |
@@ -67,6 +68,20 @@ The paths below start in `study`. Tables 1 and 2 describe the inputs above and t
 | S10 | `results/envelopes/envelopes.csv`. Use the equal-width approximations and multiply the signed errors by 100. |
 | S11 | `code/efficiency/run_efficiency.m`, `results/efficiency/numerical_consistency.csv` and `code/efficiency/independent_efficiency_check.py`. |
 | S12 | `results/efficiency/known_144_query_summary.csv` and `results/efficiency/repeat/known_144_query_summary.csv`. Use `results/efficiency/paired_primary_contrasts.csv` and its counterpart in `repeat` for the ratios. |
+| S13 | `results/diagnostics/decisions.csv` and `results/diagnostics/decision_queries.csv`. The critical coefficient is reported in MPa/(MN m). |
+| S14 | `results/diagnostics/scale_summary.csv` and `results/diagnostics/scale_records.csv`. Compute the low-stress and crossing contributions record by record before summarizing them. |
+
+### Calibration, classification and loading-scale analyses
+
+`study/code/run_diagnostics.m` writes ten tables under `results/diagnostics`. The independent calculation in `study/code/validation/diagnostics.py` uses the same scientific inputs. It checks 512 rational examples of the calibration bound, a three-crossing counterexample and the numerical results. The file `checks/diagnostic_verification.json` in the new analysis directory contains the results of these tests.
+
+- **Calibration.** `conditioning.csv` gives the dimensionless singular value ratios, residuals and amplification factors for 11 layouts. `SingletonBand` is zero for the original bending layout and runs from one to ten for torsion. `weight_directions.csv` gives the relative change in each weight. In `crossing_bounds.csv`, the selected calibration coefficient has no other crossing between it and the listed knee. The smaller of the two factors applies when both adjacent endpoints qualify. The field `BranchResidual` denotes the largest absolute total or low-branch residual divided, at each calibration point, by the reference total. `GainBound` times this residual bounds the maximum relative damage error.
+- **Request intervals.** `requests.csv` lists the 468 intervals that pass the prescribed bounds at width factor three. `sign_changes.csv` summarizes the cases where the lower endpoint, center and upper endpoint all have the same strict sign and an interior point has the opposite sign. `torsion_detail.csv` gives the N–G01 brace example. A coefficient in MPa/(N m) is multiplied by one million for plotting in MPa/(MN m). Errors are fractions unless explicitly given in percent.
+- **Threshold.** `decision_queries.csv` and `decisions.csv` cover eight representations of the 48 separate torsion queries. The signed error bounds for each representation use both spectra and the full prescribed interval. `CheckFull` counts queries that the bounds alone cannot classify at unit damage. The three-range point fits, 65 occupied bins and 67 retained ranges have different storage costs.
+- **Interval classification.** `interval_decision_queries.csv` gives the two coefficients, the four damage values and the classification at each step. The values 0, 1 and 2 mean below one throughout, spanning the threshold and at least one throughout, respectively. A value of −1 in ScreenClass calls for the full spectrum. FinalClass includes those calculations. `interval_decisions.csv` reports counts by method and relative half-width for the same tower cases. Independent checks use the two critical coefficients and 50-digit arithmetic.
+- **Spectrum scale.** `scale_records.csv` has one row per record and reference range. `scale_summary.csv` gives the summaries over the 342 records at each position. The 95,418 evaluations include 10,602 already present in the original 25 intervals. Moving the reference range with fixed normalized coefficients changes which cycles cross the knee. The resulting differences describe the same simulated spectra at different positions along their response curves.
+- **Contributions to the cubic error.** In the same two files, LowDeficit and CrossingDeficit are fractions of the cubic prediction at half the central coefficient. They come from ranges below the knee at the center and from ranges that change branch on the way to the lower endpoint. TotalDeficit is their sum, calculated within each record. CrossingLarger counts records for which the second contribution is larger. LowAboveHalf and TotalAboveHalf count strict exceedances of 0.5. The verification program recomputes these contributions by summing cycle damage directly at the center and at each of the 16 coefficient values up to and including the center.
+
 
 ### Interpreting the tail calculations
 
@@ -91,4 +106,4 @@ run_efficiency('benchmark', trial);
 
 ## Drawings
 
-The [panel map](artwork/Panel_sources.csv) gives the data and the plotting function for each panel of Figs. 1–11, Figs. S1–S5 and the graphical abstract. Follow the [drawing instructions](artwork/README.md) to generate editable PowerPoint, MATLAB and Illustrator files and vector exports. The drawing program accepts either the distributed tables or the fresh directory printed by the analysis entry point.
+The [panel map](artwork/Panel_sources.csv) gives the data and the plotting function for each panel of Figs. 1–11, Figs. S1–S6 and the graphical abstract. Follow the [drawing instructions](artwork/README.md) to generate editable PowerPoint, MATLAB and Illustrator files and vector exports. The drawing program accepts either the distributed tables or the fresh directory printed by the analysis entry point.
