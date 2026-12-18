@@ -12,7 +12,7 @@ try{$app=[Runtime.InteropServices.Marshal]::GetActiveObject('Illustrator.Applica
 }
 if($null -eq $app){throw 'Unable to bind Illustrator'}
 foreach ($n in ($Items -split ',')){
- if($n -notmatch '^(F[0-1][0-9]|S0[1-6]|GA)$'){throw 'Unknown source'}
+ if($n -notmatch '^(F[0-1][0-9]|S0[1-8]|GA)$'){throw 'Unknown source'}
  $json=ConvertTo-Json (Join-Path $base $n) -Compress
  $script=@"
 (function(){

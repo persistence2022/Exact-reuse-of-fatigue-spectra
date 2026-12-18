@@ -13,7 +13,9 @@ report = RUN_REPRODUCIBILITY('all', ...
 disp(report.reproduction_directory)
 ```
 
-Use a short, unused working path, with room for the nested output directories. The entry point reads the package and writes to the specified work directory. It re-extracts the loading histories, recomputes 36 structural load cases for 12 section variants, evaluates the 144 tower queries, constructs six perturbations of the calibration spectra and calculates interval extrema and calibration ranks. The archive analysis evaluates 25 coefficient intervals for each of 342 records. The workflow also propagates finite calibration errors, classifies the torsion queries at unit damage and moves each normalized evaluation interval to nine positions. The comparisons cover 187 recalculated tables and their supplied reference values.
+Use a short, unused working path, with room for the nested output directories. The entry point reads the package and writes to the specified work directory. It re-extracts the loading histories, recomputes 36 structural load cases for 12 section variants, evaluates the 144 tower queries, constructs six perturbations of the calibration spectra and calculates interval extrema and calibration ranks. The archive analysis evaluates 25 coefficient intervals for each of 342 records. The workflow also propagates finite calibration errors, classifies the torsion queries at unit damage and moves each normalized evaluation interval to nine positions. The comparisons cover 187 tables for these analyses. A further 28 tables cover reuse after a change in load projection.
+
+The [projection guide](projection/README.md) describes the six simultaneous forces and moments, signed stress coefficients, sample selection, reweighting of the projected spectra and alternative estimates of damage. This part uses the same 342 histories. The source channels for the stress projections are at 87.5 m. The normalized single-channel study uses the bending moment at 11.5 m. Both analyses retain the original record identifiers.
 
 The run summary is written to `execution_report.json` in the work directory. Within `report.reproduction_directory`, `results` holds the new estimates and `checks/result_equivalence.csv` reports differences by column. The numerical comparison uses an absolute tolerance of 5 × 10⁻¹⁴ plus 3 × 10⁻¹² times the larger absolute value. The scientific tolerances and the coefficient ranges are specified in [the evaluation design](study/config/evaluation_protocol.txt). The supplementary calculations are in the `supplement` directory of the run.
 
@@ -45,6 +47,7 @@ The binary file `archive_my_timehistories.f64le` contains IEEE 754 little-endian
 | `study/results/archive/full` | Record-level spectra, domain summaries, query values and aggregates by load case and stratum. |
 | `study/results/efficiency` | Numeric storage, agreement across query methods, measured times and paired summaries. |
 | `study/figure_data/data` | Structural responses and matched comparisons used by the plotting modules. |
+| `projection/code`, `projection/results` | Projection calculations and numerical tables for Figs. 1a, 4 and 5, Tables 3 and S16–S19 and the single-threshold calculation. |
 | `tools` | Run preparation, supplementary aggregation and independent checks. |
 
 ### Numerical sources for the tables
@@ -53,8 +56,8 @@ The paths below start in `study`. Tables 1 and 2 describe the inputs above and t
 
 | Table | Data or calculation |
 |---|---|
-| 3 | `results/core/domains.csv`, `results/core/nodes.csv` and `results/efficiency/payload.csv`. Count eight bytes per binary64 value, including scalars. |
-| 4 | `results/efficiency/first_batch_ratios.csv` and `results/efficiency/repeat/first_batch_ratios.csv`. |
+| 3 | `../projection/results/sample_groups.csv` and `../projection/results/joint_response.csv`. Sum retained rows over all design–record pairs before dividing by their total sample count. Use absolute relative error of the largest damage among four candidates. |
+| 4 | `results/core/domains.csv`, `results/core/nodes.csv` and `results/efficiency/payload.csv`. Count eight bytes per binary64 value, including scalars. |
 | 5 | `results/diagnostics/interval_decisions.csv` and `results/diagnostics/interval_decision_queries.csv`. The classes use both endpoints of each torsion request. |
 | S1 | `code/validation/analytical_curves.py`, `code/validation/run_analytical_fixtures.m` and the structural, archive and timing comparisons below. |
 | S2 | `results/core/source_qc.csv`, `inputs/archive/archive_manifest.csv` and `results/geometry/new_queries.csv`. |
@@ -70,6 +73,11 @@ The paths below start in `study`. Tables 1 and 2 describe the inputs above and t
 | S12 | `results/efficiency/known_144_query_summary.csv` and `results/efficiency/repeat/known_144_query_summary.csv`. Use `results/efficiency/paired_primary_contrasts.csv` and its counterpart in `repeat` for the ratios. |
 | S13 | `results/diagnostics/decisions.csv` and `results/diagnostics/decision_queries.csv`. The critical coefficient is reported in MPa/(MN m). |
 | S14 | `results/diagnostics/scale_summary.csv` and `results/diagnostics/scale_records.csv`. Compute the low-stress and crossing contributions record by record before summarizing them. |
+| S15 | `results/efficiency/first_batch_ratios.csv` and `results/efficiency/repeat/first_batch_ratios.csv`. |
+| S16 | `../projection/results/joint_response.csv`, `sample_groups.csv`, `sample_records.csv` and `retention_bytes.csv`. The two compression operations have distinct denominators. |
+| S17 | `../projection/results/hybrid_limits.csv`, `hybrid_effect.csv`, `hybrid_peak.csv` and `baseline_peak.csv`. |
+| S18 | `../projection/results/rank_summary.csv`, `ranks.csv`, `branch_diagnostics.csv` and `residuals.csv`. |
+| S19 | `../projection/results/six_effect.csv` and `six_damages.csv`. |
 
 ### Calibration, classification and loading-scale analyses
 
@@ -106,4 +114,4 @@ run_efficiency('benchmark', trial);
 
 ## Drawings
 
-The [panel map](artwork/Panel_sources.csv) gives the data and the plotting function for each panel of Figs. 1–11, Figs. S1–S6 and the graphical abstract. Follow the [drawing instructions](artwork/README.md) to generate editable PowerPoint, MATLAB and Illustrator files and vector exports. The drawing program accepts either the distributed tables or the fresh directory printed by the analysis entry point.
+The [panel map](artwork/Panel_sources.csv) gives the data and the plotting function for each panel of Figs. 1–11, Figs. S1–S8 and the graphical abstract. Follow the [drawing instructions](artwork/README.md) to generate editable PowerPoint, MATLAB and Illustrator files and vector exports. The drawing program accepts either the distributed tables or the fresh directory printed by the analysis entry point.

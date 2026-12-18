@@ -9,7 +9,7 @@ param(
  [switch]$NumericalOnly
 )
 $ErrorActionPreference='Stop'
-$selected=@('F01','F02','F03','F04','F05','F06','F07','F08','F09','F10','F11','S01','S02','S03','S04','S05','S06','GA')
+$selected=@('F01','F02','F03','F04','F05','F06','F07','F08','F09','F10','F11','S01','S02','S03','S04','S05','S06','S07','S08','GA')
 $diagrams=@('F01','F03','GA')
 $target=[IO.Path]::GetFullPath($BuildFolder)
 if(Test-Path -LiteralPath $target){throw "Choose an unused output folder."}
@@ -39,11 +39,21 @@ try{
  if($NumericalOnly){
   $selected=@($selected|Where-Object {$_ -notin $diagrams})
  }else{
+  function Invoke-DrawingStage([string]$Figure,[string]$Folder,[string]$Action) {
+   $driver=Join-Path $PSScriptRoot 'powerpoint.ps1'
+   $exe=Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
+   for ($i=1;$i -le 3;$i++) {
+    & $exe -NoProfile -NonInteractive -File $driver -Figure $Figure -Folder $Folder -Action $Action
+    if ($LASTEXITCODE -eq 0) {return}
+    if ($i -eq 3) {throw "Failed to $Action $Figure in PowerPoint."}
+    Start-Sleep -Seconds 3
+   }
+  }
   foreach($item in $diagrams){
    Invoke-PlotPython 'make_office.py' @('prepare',$item)
-   & (Join-Path $PSScriptRoot 'powerpoint.ps1') -Figure $item -Action draw -Folder $target
+   Invoke-DrawingStage -Figure $item -Action draw -Folder $target
    Invoke-PlotPython 'make_office.py' @('bundle',$item)
-   & (Join-Path $PSScriptRoot 'powerpoint.ps1') -Figure $item -Action export -Folder $target
+   Invoke-DrawingStage -Figure $item -Action export -Folder $target
   }
  }
  if(-not $SkipMatlab){

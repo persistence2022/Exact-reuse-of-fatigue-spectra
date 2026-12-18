@@ -1,7 +1,7 @@
 from engine import *
 factors=[.5,1,1.5,2,3,4]
-def F07():
- f=Fig('F07',534);rows=[0,177,353,534]
+def F09():
+ f=Fig('F09',534);rows=[0,177,353,534]
  p=csv('figure_data/data/F09_positive_ordering');u=csv('figure_data/data/F09_common_query_comparison')
  f.source={'ab':'figure_data/data/F09_positive_ordering.csv','cd':'figure_data/data/F09_common_query_comparison.csv'}
  a=panelaxis(f,1,rows,(1.1e-13,7e-11),(.32,4.6),True,True,offset=(41,23,10,34))
@@ -11,7 +11,7 @@ def F07():
  for j,ch in enumerate(['My','Mz']):
   part=p[p.Channel==ch];c=channel[j];m=['o','s'][j]
   xx=part.TrainingMaxRelError.to_numpy();yy=part.NewMaxRelError.to_numpy()
-  np.testing.assert_allclose([xx,yy],xy('F07',1,11-6*j),rtol=1e-11)
+  np.testing.assert_allclose([xx,yy],xy('F09',1,11-6*j),rtol=1e-11)
   for k,(xi,yi)in enumerate(zip(xx,yy)):
    x=a.X(xi);y=a.Y(yi);dx,dy=labels[j][k];length=math.hypot(dx,dy)
    f.line(x+dx*2.9/length,y+dy*2.9/length,x+dx*(1-5.7/length),y+dy*(1-5.7/length),c,.69)
@@ -22,15 +22,15 @@ def F07():
  hdr(a,[chan(0),chan(1),('Median',ink,'o','point',paper),('Maximum',ink,None,'whisker')],sz=9.9,gap=12)
  for j,ch in enumerate(['My','Mz']):
   v=p[p.Channel==ch];xx=v.Order.to_numpy()+[-.085,.085][j];yy=v.NewMedianRelError.to_numpy()*100;hi=v.NewMaxRelError.to_numpy()*100;c=channel[j]
-  np.testing.assert_allclose(yy,xy('F07',2,1-j)[1],rtol=1.e-12)
-  np.testing.assert_allclose(hi,yy+ob('F07',2,1-j)['YPositiveDelta'],rtol=1e-12)
+  np.testing.assert_allclose(yy,xy('F09',2,1-j)[1],rtol=1.e-12)
+  np.testing.assert_allclose(hi,yy+ob('F09',2,1-j)['YPositiveDelta'],rtol=1e-12)
   a.err(xx,yy,hi,c,2.9,1.13);a.dots(xx,yy,c,['o','s'][j],2.45,paper,1.25)
  for j,ch in enumerate(['My','Mz']):
   a=panelaxis(f,3+j,rows,(.20,4.31),(1.4e-17,1.),ly=True,offset=(44,23,7,33))
   a.frame(factors,tk([-16,-12,-8,-4,0]),'Width factor '+beta,'Maximum query error',yto=37,minory=True)
   v=u[u.Channel==ch];assert list(v.Factor)==factors
   for k,(y,c,m,d) in enumerate([(v.DomainMaxError,green,'o',None),(v.UniformMaxError,orange,'s',dash)]):
-   np.testing.assert_allclose(y,xy('F07',3+j,7-k)[1],rtol=1e-12)
+   np.testing.assert_allclose(y,xy('F09',3+j,7-k)[1],rtol=1e-12)
    a.curve(factors,y,c,1.25,d,m,paper,2.24,sw=1.07)
   for k,t in enumerate(v.itertuples()):
    a.label(t.Factor,10**(-6.05),f'{t.DomainNodes}/{t.UniformOccupiedNodes}',9.24,ink)
@@ -83,8 +83,8 @@ def F07():
    a.label(r.AtMin*1e6,100*r.SignedMin,clean(format(100*r.SignedMin,'.4f')),9.95,blue,'right',dx=-12,dy=-18,f='b')
    f.line(a.X(r.AtMin*1e6)-19,a.Y(100*r.SignedMin)-12,a.X(r.AtMin*1e6)-2.1,a.Y(100*r.SignedMin)-3.5,blue,.7)
  f.save()
-def F09():
- f=Fig('F09',368);rows=[0,177,368];u=csv('results/core/uncertainty');dt=csv('results/core/domains');payload=csv('results/efficiency/payload')
+def F11():
+ f=Fig('F11',368);rows=[0,177,368];u=csv('results/core/uncertainty');dt=csv('results/core/domains');payload=csv('results/efficiency/payload')
  f.source={'abd':'results/core/uncertainty.csv','c':'results/efficiency/payload.csv','d':'results/core/domains.csv and results/core/uncertainty.csv'}
  for i in (1,2):
   a=panelaxis(f,i,rows,(-.28,10.36),(55,104) if i==1 else (-5,109),offset=(38,23,9,35))
@@ -96,11 +96,11 @@ def F09():
    if i==1:
     y=g.AcceptedGuard.mean().to_numpy()*100;n=int(g.AcceptedGuard.sum().iloc[-1]);nn=g.AcceptedGuard.size().iloc[-1]
     a.label(10,y[-1],f'{n}/{nn}',9.8,c,'right',-1,11,'b')
-    np.testing.assert_allclose(y,xy('F09',1,3-j*2)[1],rtol=1.e-10)
+    np.testing.assert_allclose(y,xy('F11',1,3-j*2)[1],rtol=1.e-10)
    else:
     y=g.RelativeWidth.median().to_numpy()*100;lo=g.RelativeWidth.min().to_numpy()*100;hi=g.RelativeWidth.max().to_numpy()*100
-    np.testing.assert_allclose(y,xy('F09',2,1-j)[1],rtol=1.e-10)
-    np.testing.assert_allclose([hi-y,y-lo],[ob('F09',2,1-j)['YPositiveDelta'],ob('F09',2,1-j)['YNegativeDelta']],atol=1.e-10)
+    np.testing.assert_allclose(y,xy('F11',2,1-j)[1],rtol=1.e-10)
+    np.testing.assert_allclose([hi-y,y-lo],[ob('F11',2,1-j)['YPositiveDelta'],ob('F11',2,1-j)['YNegativeDelta']],atol=1.e-10)
 
     x[1:]+=(-.115 if not j else .115);a.err(x[1:],lo[1:],hi[1:],c,1.95,.92)
    a.curve(x,y,c,1.22,None,m,paper,2.34,sw=1.1)
@@ -114,7 +114,7 @@ def F09():
  for k,(m,label) in enumerate(zip(['PooledDense','DomainDensePooled','DomainDensePooled','DomainDensePrefix'],['Full','Compressed','Compressed + full','Compressed + full index'])):
   t=payload[payload.Method==m].sort_values('Channel')
   v=(t.CoreBytes if k==1 else t.ResidentBytes).to_numpy()/1000
-  np.testing.assert_allclose(v*1000,xy('F09',3,3-k)[1]*1024,rtol=1e-12)
+  np.testing.assert_allclose(v*1000,xy('F11',3,3-k)[1]*1024,rtol=1e-12)
   a.bar(np.array([1,2])+(k-1.5)*.192,v,clr[k],.165)
  hdr(a,[keypatch('Full',clr[0]),keypatch('Compressed',clr[1])],sz=9.9,gap=16)
  hdr(a,[keypatch('Compressed + full',clr[2]),keypatch('Compressed + full index',clr[3])],dy=21,sz=9.9,gap=13)
@@ -124,7 +124,7 @@ def F09():
  for j,ch in enumerate(['My','Mz']):
   d=dt[dt.SourceChannel==ch];v=u[(u.Radius==0)&(u.Channel==ch)];g=v.groupby('Factor')
   x=d.CoreBytes.to_numpy()/(16*[94,80][j])*100;y=g.AcceptedGuard.mean().to_numpy()*100
-  np.testing.assert_allclose([x,y],xy('F09',4,13-7*j),rtol=1.e-12)
+  np.testing.assert_allclose([x,y],xy('F11',4,13-7*j),rtol=1.e-12)
   a.curve(x,y,channel[j],1.21,None,['o','s'][j],paper,2.42,sw=1.04)
   shifts=[[(-7,-6),(-6,-7),(-9,-5),(-8,-6),(-8,-4),(-7,-6)],[(11,3),(6,6),(10,5),(7,6),(-5,-6),(6,6)]][j]
   for xx,yy,factor,(dx,dy)in zip(x,y,factors,shifts):

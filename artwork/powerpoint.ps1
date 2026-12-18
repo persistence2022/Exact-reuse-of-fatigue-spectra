@@ -1,4 +1,4 @@
-﻿param([Parameter(Mandatory=$true)][ValidateSet('F01','F03','GA')][string]$Figure,[ValidateSet('draw','export')][string]$Action='draw',[string]$Folder='')
+param([Parameter(Mandatory=$true)][ValidateSet('F01','F03','GA')][string]$Figure,[ValidateSet('draw','export')][string]$Action='draw',[string]$Folder='')
 $ErrorActionPreference = 'Stop'
 if(-not $Folder){$Folder=Join-Path $PSScriptRoot 'drawings'}
 $dir=(Resolve-Path -LiteralPath $Folder).Path
@@ -26,23 +26,14 @@ function Get-ShapeBounds($collection){
 $record=Get-Content -LiteralPath (Join-Path $dir ($Figure+'.json')) -Raw -Encoding utf8 | ConvertFrom-Json
 $old=@(Get-Process POWERPNT -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id)
 Write-Output ('PowerPoint processes before this operation: '+($old -join ', '))
-$app=$null
-for($attempt=0;$attempt -lt 6;$attempt++){
- try{
-  try{$candidate=[Runtime.InteropServices.Marshal]::GetActiveObject('PowerPoint.Application')}
-  catch{$candidate=New-Object -ComObject 'PowerPoint.Application' -ErrorAction Stop}
-  if($null -eq $candidate.Presentations){throw 'PowerPoint is not ready.'}
-  $app=$candidate
-  break
- }catch{
-  if($attempt -eq 5){throw}
-  Start-Sleep -Milliseconds 750
- }
-}
+. (Join-Path $PSScriptRoot 'office_session.ps1')
+$app=Get-FigurePowerPoint
 Write-Output ('Microsoft PowerPoint '+$app.Version+' / '+$Action+' / '+$Figure)
 $deck=$null;$factor=2.0;$ok=$false
 try{
+ Write-Output ('Opening '+$stem)
  $deck=$app.Presentations.Open($AUTHORIZED_TARGET_PPTX,0,0,0)
+ Write-Output ('Opened '+$deck.Name)
  Assert-SelectedTarget $deck
  $slide=$deck.Slides.Item(1)
  if($Action -eq 'draw'){
@@ -92,6 +83,6 @@ try{
  }
  $ok=$true
 }finally{
- if($deck -and $deck.FullName -eq $AUTHORIZED_TARGET_PPTX){if(-not $ok){$deck.Saved=-1};$deck.Close()}
+ try{if($deck -and $deck.FullName -eq $AUTHORIZED_TARGET_PPTX){if(-not $ok){$deck.Saved=-1};$deck.Close()}}catch{Write-Warning 'Check the PowerPoint session.'}
 }
 

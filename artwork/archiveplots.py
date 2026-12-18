@@ -62,8 +62,8 @@ def cum(a,v,c,m=None,style=None,pc=100,sp=0,weight=1.12):
  if m:
   idx=np.arange(0,n,max(1,round(n/4.)))+min(max(0,round(n/5.*sp)),max(0,n-1))
   idx=idx[idx<n];a.dots(x[idx],y[idx+1],c,m,1.75,paper,.9)
-def F08():
- f=Fig('F08',523);rows=[0,177,346,523];q,d,t=results()
+def F10():
+ f=Fig('F10',523);rows=[0,177,346,523];q,d,t=results()
  f.source={'a':arch+'record_qc.csv','bd':arch+'overall_domain_summary.csv','cf':arch+'domain_summary.csv','e':arch+'query_results.csv'}
  a=panelaxis(f,1,rows,(.5,7.5),(0,183),offset=(38,22,7,33))
  a.frame(range(1,8),[0,40,80,120,160],'Design load case (DLC)','Simulated histories',xtl=dlc,yto=30,tx=9.3)
@@ -76,7 +76,7 @@ def F08():
  a.frame(range(0,51,10),range(0,101,20),'Storage relative to full spectrum (%)','Cumulative share (%)',yto=33)
  v=d[(d.rho==2)&(d.a0==1)].sort_values('run_id')
  for j,col in enumerate(['positive_payload_ratio','direct_moment_payload_ratio']):
-  x=v[col].to_numpy()*100;expected=xy('F08',3,2-j)[0];np.testing.assert_allclose(sorted(x),sorted(expected),atol=2.e-12)
+  x=v[col].to_numpy()*100;expected=xy('F10',3,2-j)[0];np.testing.assert_allclose(sorted(x),sorted(expected),atol=2.e-12)
   cum(a,x,[green,rose][j],['s','v'][j],[None,dash][j],100,.15+j*.47,1.28)
  hdr(a,[('Compressed',green,'s',None,paper),('Tail moments',rose,'v',dash,paper)],sz=9.9,gap=14)
  f.text(a.r-4,a.Y(50),a0+' = 1',10,ink,'right');f.text(a.r-4,a.Y(30),ra+' = 2',10,ink,'right')
@@ -85,7 +85,7 @@ def F08():
  sub=t[t.a0==1].sort_values('rho')
  styles=[('Cubic',orange,'s',dash,paper),('Quintic',purple,'d',dd,paper),('Control',slate,'o',None,paper)]
  for k,y in enumerate([sub.median_max_scalar3_relative_error,sub.median_max_scalar5_relative_error,np.maximum(sub.max_pure3_relative_error,sub.max_pure5_relative_error)]):
-  np.testing.assert_allclose(y,xy('F08',4,2-k)[1],rtol=1e-10)
+  np.testing.assert_allclose(y,xy('F10',4,2-k)[1],rtol=1e-10)
   _,c,m,ds,bg=styles[k];a.curve(rhoA,np.array(y),c,1.27,ds,m,bg,2.22,sw=.99)
  hdr(a,styles,sz=9.8,gap=10)
  a=panelaxis(f,5,rows,(.115,8.7),(1.e-11,.0011),True,True,offset=(43,24,7,33))
@@ -95,7 +95,7 @@ def F08():
  for j,run in enumerate([1,223,289]):
   jdlc=dlc.index(q.loc[q.run_id==run,'dlc'].iat[0]);ss=z[(z.a0==1)&(z.rho==8)&(z.run_id==run)].sort_values('a')
   xx=ss.a.to_numpy();yy=ss.low_branch_damage_fraction.to_numpy()
-  np.testing.assert_allclose([xx,yy],xy('F08',5,2-j),rtol=1.e-5,atol=2.e-16)
+  np.testing.assert_allclose([xx,yy],xy('F10',5,2-j),rtol=1.e-5,atol=2.e-16)
   a.curve(xx,yy,dc[jdlc],1.25,dl[jdlc],mc[jdlc],paper,2.0,np.arange(j,31,5),.91)
   items.append(('Run '+str(run),dc[jdlc],mc[jdlc],dl[jdlc],paper))
  hdr(a,items,sz=9.8,gap=10)

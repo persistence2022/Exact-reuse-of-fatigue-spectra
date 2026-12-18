@@ -31,8 +31,8 @@ def recheck(base=base):
   np.testing.assert_allclose((h.loc[k.Baseline]/h.loc[k.Optimized]).quantile([.1,.5,.9]),[k.P10,k.MedianPairedRatio,k.P90],rtol=1e-12)
  print('Timing check OK. Maximum observed relative error',q.MaxRelError.max())
  return summ[0],summ[1],v,p
-def F10():
- f=Fig('F10',523);rows=[0,169,346,523];con,bench,g,p=recheck()
+def S07():
+ f=Fig('S07',523);rows=[0,169,346,523];con,bench,g,p=recheck()
  f.source={'ab':base+'construction_timings.csv and construction_timing_summary.csv','c–f':base+'query_timings.csv and query_timing_summary.csv'}
  for j,ch in enumerate(['My','Mz']):
   a=panelaxis(f,1+j,rows,(2.55,86),(.5,7.5),lx=True,offset=(75,21,8,35))
@@ -42,7 +42,7 @@ def F10():
    r=v.loc[key];y=7-k;c=colors[k]
    xlo,xmid,xhi=r[['P10Seconds','MedianSeconds','P90Seconds']].to_numpy()*1e6
    assert xlo>2.55 and xhi<86
-   np.testing.assert_allclose(xmid,1000*xy('F10',1+j,12-2*k)[0][0],rtol=1.e-12)
+   np.testing.assert_allclose(xmid,1000*xy('S07',1+j,12-2*k)[0][0],rtol=1.e-12)
    a.err(y,xlo,xhi,c,2.72,1.04,True)
    a.dots([xmid],[y],c,marks[k],2.18,faces[k],1.03)
   hdr(a,[keytext(channels[j],channel[j]),('Median',ink,'o','point',paper),('10th–90th percentiles',slate,None,'whisker')],sz=9.85,gap=14)
@@ -60,14 +60,14 @@ def F10():
    assert list(v.QueryCount if small else v.OutsideFraction*100)==xt
    x=np.arange(1,5)+(k-3)*.122
    lo,mid,hi=v[['P10Seconds','MedianSeconds','P90Seconds']].to_numpy().T*1000
-   np.testing.assert_allclose(mid,xy('F10',i,6-k)[1],rtol=1.e-11)
+   np.testing.assert_allclose(mid,xy('S07',i,6-k)[1],rtol=1.e-11)
    assert np.all(lo>a.yl[0])and np.all(hi<a.yl[1])
    c=colors[k];a.err(x,lo,hi,c,2.44,.83)
    a.dots(x,mid,c,marks[k],1.88,faces[k],.93)
  f.save()
 
-def F11():
- f=Fig('F11',375);rows=[0,198,375]
+def S08():
+ f=Fig('S08',375);rows=[0,198,375]
  f.source={'abd':base+' and repeat/ in the same folder. Use construction_timings.csv, query_timings.csv, known_144_query_summary.csv and paired_primary_contrasts.csv.','c':base+'payload.csv'}
  batches=[recheck(d)for d in (base,base+'repeat/')]
  session=[('Session 1',ink,'o','point',ink),('Session 2',ink,'o','point',paper),('P10–P90',slate,None,'whisker')]
@@ -80,7 +80,7 @@ def F11():
    y=7-k;c=colors[k];prefix='Query' if i==1 else 'BuildPlusOneBatch'
    times=np.array([[r[2].loc[key,prefix+stat+'Seconds'] for stat in ['P10','Median','P90']]for r in batches])*1e3
    assert np.all(times[:,0]>.032) and np.all(times[:,2]<1.5)
-   np.testing.assert_allclose(times,xy('F11',i,k)[1].reshape(2,3),rtol=1.e-12)
+   np.testing.assert_allclose(times,xy('S08',i,k)[1].reshape(2,3),rtol=1.e-12)
    for j,(lo,median,hi) in enumerate(times):
     pos=y+(.19 if not j else -.19)
     a.err(pos,lo,hi,c,2.95,1.02,True)
@@ -91,7 +91,7 @@ def F11():
  for k,key in enumerate(names):
   r=batches[0][2].loc[key];y=7-k
   assert r.ResidentBytes==batches[1][2].loc[key].ResidentBytes
-  np.testing.assert_allclose(xy('F11',3,k)[1],[r.CoreBytes,r.ResidentBytes])
+  np.testing.assert_allclose(xy('S08',3,k)[1],[r.CoreBytes,r.ResidentBytes])
   a.barh(y,r.CoreBytes/1000,green,.65)
   if r.ResidentBytes>r.CoreBytes:a.barh(y,r.ResidentBytes/1000,'#B3C7D7',.65,r.CoreBytes/1000)
   a.label(r.ResidentBytes/1000,y,'%.3f'%(r.ResidentBytes/1000),9.35,ink,al='left',dx=3.2)
@@ -103,7 +103,7 @@ def F11():
  for j,batch in enumerate(batches):
   for k,t in enumerate(batch[3].itertuples()):
    c=[blue,blue,purple][k];y=3-k+(.158 if not j else -.158);ratio=t.MedianPairedRatio
-   np.testing.assert_allclose(xy('F11',4,k)[1].reshape(2,3)[j],[t.P10,ratio,t.P90])
+   np.testing.assert_allclose(xy('S08',4,k)[1].reshape(2,3)[j],[t.P10,ratio,t.P90])
    a.err(y,t.P10,t.P90,c,3.04,1.15,True);a.dots([ratio],[y],c,['>','^','d'][k],2.65,paper if j else c,1.04)
    a.label(t.P10 if k!=2 else 1.03,y,f'{ratio:.3f}',10.05,c,dy=0,al='right' if k!=2 else 'left',dx=-6 if k!=2 else 4,f='b')
  f.save()

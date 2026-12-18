@@ -16,7 +16,7 @@ def prepare(n):
  j=json.loads((dest/(n+'.json')).read_text(encoding='utf8'));t=dest/(n+'_canvas.pptx')
  pres=Presentation();pres.slide_width=Pt(sc*j['w']);pres.slide_height=Pt(sc*j['h'])
  s=pres.slides.add_slide(pres.slide_layouts[6])
- s.notes_slide.notes_text_frame.text=j['note']+'\n\nSources within the study folder\n'+'\n'.join(', '.join('('+x+')' for x in k if x.isalpha())+'   '+v for k,v in j['source'].items())
+ s.notes_slide.notes_text_frame.text=j['note']+'\n\nSources relative to study unless marked otherwise\n'+'\n'.join(', '.join('('+x+')' for x in k if x.isalpha())+'   '+v for k,v in j['source'].items())
  prop=pres.core_properties;prop.author='';prop.title={'F01':'Load spectrum compression and fatigue assessment','GA':'Compression of tower load spectra','F03':'Tower variants and structural checks'}[n];prop.comments='';prop.last_modified_by=''
  pres.save(t);print('Prepared',t)
 def elem(text,**params):

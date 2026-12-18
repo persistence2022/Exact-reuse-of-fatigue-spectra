@@ -19,7 +19,7 @@ def controls_panel(f,i,rows,direct):
  a.frame([.5,1,1.5,2,2.5],[-.06,-.04,-.02,0]if direct else [0,2,4,6],'Coefficient ~a~','Change in ln '+rho if direct else 'Change in '+rho+' (%)',yto=35)
  if direct:
   a.curve(x,t.LogRatioChange,blue,1.37);ix=np.arange(0,len(x),12)
-  np.testing.assert_allclose(x[ix],xy('F04',5,0)[0],atol=1e-12)
+  np.testing.assert_allclose(x[ix],xy('F06',5,0)[0],atol=1e-12)
   a.dots(x[ix],t.IndependentIntegral.to_numpy()[ix],orange,'o',2.15,paper,1)
   f.leg(a.r-5,a.Y(-.01),[('Direct',blue),('Integral',orange,'o','point',paper)],'right',sz=10)
  else:
@@ -29,9 +29,9 @@ def controls_panel(f,i,rows,direct):
   a.dots(x[::15],t.Power5DriftPct.to_numpy()[::15],purple,'d',2.1,paper,1)
   for k,v in enumerate([('Two slopes',green),('Cubic',orange,None,dash),('Quintic',purple,'d','point',paper)]):
    f.leg(a.r-7,a.t+14+k*12.3,[v],'right',sz=10)
-def F04():
- rows=[0,169,338,496];f=Fig('F04',rows[-1])
- f.source={'a–d':'results/core/mechanism.csv, results/core/domains.csv, results/core/nodes.csv, calibration coefficients in series/F04.json','ef':control_dir+'counterexample_curve.csv'}
+def F06():
+ rows=[0,169,338,496];f=Fig('F06',rows[-1])
+ f.source={'a–d':'results/core/mechanism.csv, results/core/domains.csv, results/core/nodes.csv, calibration coefficients in series/F06.json','ef':control_dir+'counterexample_curve.csv'}
  t=csv('results/core/mechanism');ddom=csv('results/core/domains');nodes=csv('results/core/nodes')
  for i in range(1,5):
   j=(i-1)%2;ch=['My','Mz'][j];top=i<=2
@@ -50,7 +50,7 @@ def F04():
    np.testing.assert_allclose(d0,part.ReferenceDamage.to_numpy(),rtol=3e-13)
    np.testing.assert_allclose(d/d0,part.Ratio.to_numpy(),rtol=3e-13)
    np.testing.assert_allclose(g-g0,part.RepLowFraction-part.SourceLowFraction,atol=3e-13)
-   old=xy('F04',i,(3 if top else 2)-m)[1];valid=np.isfinite(old)
+   old=xy('F06',i,(3 if top else 2)-m)[1];valid=np.isfinite(old)
    np.testing.assert_allclose(yy[valid],old[valid],atol=5e-15)
    if m<2:a.curve(x,yy,[blue,orange][m],[1.36,1.06][m],[None,dash][m])
    else:
@@ -59,7 +59,7 @@ def F04():
     for outside in [x<=x[mask][0],x>=x[mask][-1]]:
      a.curve(x[outside],yy[outside],green,1.2,dot)
   if top:
-   v=xy('F04',i,0)[0]
+   v=xy('F06',i,0)[0]
    a.dots(v,np.repeat(1.073,len(v)),blue,'|',2.8,blue,.92)
    for k,item in enumerate([('Calibration',blue,'|','point',None,None,2.8),keypatch(beta+' = 3',paleG,green),('Extrapolation',green,None,dot)]):
     f.leg(a.l+6,a.b-55.5+23*k,[item],'left',sz=9.6)
@@ -105,7 +105,7 @@ def S01():
 
 
 def controls(f,rows,main):
- name='F05'
+ name='F07'
  curves=csv('checks/science/competing_explanations_curves')
  info=csv('checks/science/competing_explanations_information')
 
@@ -164,21 +164,21 @@ def controls(f,rows,main):
    if j==1:a.label(3,1.e-5,'Empty',10,slate)
    hdr(a,[keytext(channels[j],channel[j])]+[('C'+str(k+1),c,m,'point',paper)for k,(c,d,m)in enumerate(styles)]+[('Tolerance',slate,None,dot)],sz=10,gap=11)
 
-def F05():
+def F07():
  from calibration_plot import placement
- rows=[0,148,296,441,590];f=Fig('F05',rows[-1])
+ rows=[0,148,296,441,590];f=Fig('F07',rows[-1])
  f.source={'abcd':'checks/science/competing_explanations_curves.csv','e':'results/envelopes/crossings.csv and results/envelopes/placements.csv','f':'results/envelopes/placements.csv','g':'results/envelopes/calibration.csv','h':'results/envelopes/gap_patterns.csv'}
  controls(f,rows,True)
  placement(f,rows)
  f.save()
-def F06():
- name='F06';rows=[0,181,356];f=Fig(name,rows[-1]);sp=csv('results/core/spectra');nodes=csv('results/core/nodes')
+def F08():
+ name='F08';rows=[0,181,356];f=Fig(name,rows[-1]);sp=csv('results/core/spectra');nodes=csv('results/core/nodes')
  dd=csv('results/core/domains');q=csv('results/geometry/new_queries')
  f.source={'ab':'results/core/spectra.csv, results/core/nodes.csv, results/core/domains.csv','cd':'results/core/domains.csv, results/geometry/new_queries.csv'}
  for j,ch in enumerate(['My','Mz']):
   t=sp[sp.Channel==ch];v=dd[(dd.SourceChannel==ch)&(dd.Factor==3)].iloc[0]
   rr=nodes[nodes.RepID==ch+'_Domain3'];xr=rr.Range.to_numpy()/1e6;yr=np.log10(rr.Count.to_numpy())
-  np.testing.assert_allclose([xr,yr],xy('F06',j+1,0),rtol=1.e-12)
+  np.testing.assert_allclose([xr,yr],xy('F08',j+1,0),rtol=1.e-12)
   ux=knee/v.AUpper/1e6
   x=t.Range.to_numpy()/1e6;y=np.log10(t.Count.to_numpy());mask=x<=ux
   assert (len(x)-mask.sum())==v.InternalNodes and max(x)<knee/v.ALower/1e6
@@ -209,7 +209,7 @@ def F06():
     a.curve(xm,sub.CoreNodes,c,1.2,None,m,paper,2.24,sw=1)
    else:
     n=[np.sum((t.EffectiveA>=u.ALower)&(t.EffectiveA<=u.AUpper))for u in sub.itertuples()]
-    np.testing.assert_allclose(100*np.array(n)/len(t),xy('F06',4,3-j)[1])
+    np.testing.assert_allclose(100*np.array(n)/len(t),xy('F08',4,3-j)[1])
     b.curve(xm,100*np.array(n)/len(t),c,1.23,None,m,paper,2.35,sw=1.04)
     b.label(3,100*n[4]/len(t),f'{n[4]}/{len(t)}',9.8,c,'right'if j else 'left',-6 if j else 6,-6 if j else 9,'b')
   hdr(v,[chan(0),chan(1)]+([('Retained',ink),('Interior',ink,None,dash)]if not i else [])+[(beta+' = 3',slate,None,dot)],sz=9.65,gap=10)
